@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Historical Pascabayar{% endblock %}
+
+{% block content %}
+<!-- ================= HEADER ================= -->
+<section class="content-header pb-0">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0 font-weight-semibold">
+                    <i class="fas fa-history text-primary mr-1"></i>
+                    Historical Pascabayar
+                </h5>
+                <small class="text-muted">Riwayat Transaksi Listrik Pascabayar</small>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= CONTENT ================= -->
+<section class="content">
+<div class="container-fluid">
+
+    <!-- ================= SEARCH CARD ================= -->
+    <div class="card card-outline card-primary mt-3">
+        <div class="card-body">
+            <form method="POST">
+                <div class="row align-items-end">
+                    <div class="col-md-4">
+                        <label class="mb-1">IDPEL</label>
+                        <input type="text"
+                               name="idpel"
+                               class="form-control"
+                               placeholder="Contoh: 1234567890"
+                               autocomplete="off"
+                               required>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-primary btn-block mt-2">
+                            <i class="fas fa-search mr-1"></i> Cari
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= INFO AWAL ================= -->
+    {% if data is none %}
+    <div class="alert alert-info mt-3">
+        <i class="fas fa-info-circle mr-1"></i>
+        Masukkan <strong>IDPEL</strong> untuk melihat riwayat transaksi pascabayar.
+    </div>
+    {% endif %}
+
+    {% if data is not none and not data %}
+    <div class="alert alert-warning mt-3">
+        <i class="fas fa-exclamation-triangle mr-1"></i>
+        Data tidak ditemukan untuk IDPEL tersebut.
+    </div>
+    {% endif %}
+
+    <!-- ================= HASIL ================= -->
+    {% if data %}
+    <div class="card card-outline card-success mt-3">
+
+        <div class="card-header border-0 pb-0">
+          <div class="d-flex justify-content-between align-items-center">
+
+            <!-- JUDUL -->
+            <h6 class="mb-0 font-weight-semibold">
+              <i class="fas fa-table mr-1 text-success"></i>
+              Hasil Pencarian
+            </h6>
+
+            <!-- EXPORT EXCEL -->
+            <form method="POST"
+                  action="{{ url_for('historical.export_pascabayar') }}">
+              <input type="hidden" name="idpel" value="{{ request.form.idpel }}">
+              <button class="btn btn-success btn-sm shadow-sm">
+                <i class="fas fa-file-excel mr-1"></i>
+                Export
+              </button>
+            </form>
+
+          </div>
+        </div>
+
+        <div class="card-body p-0">
+        <div class="table-responsive" style="max-height:520px;">
+          <table class="table table-bordered table-hover table-sm mb-0">
+            <thead class="table-light text-center sticky-top">
+              <tr>
+                {% for col in data[0].keys() %}
+                <th class="align-middle text-nowrap">{{ col.replace('_',' ') }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in data %}
+              <tr>
+                {% for k, v in r.items() %}
+                  {% if v is number %}
+                  <td class="text-right text-nowrap">{{ "{:,.0f}".format(v|float) }}</td>
+                  {% else %}
+                  <td class="text-nowrap">{{ v }}</td>
+                  {% endif %}
+                {% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+</section>
+{% endblock %}

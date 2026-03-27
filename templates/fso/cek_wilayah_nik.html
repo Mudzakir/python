@@ -1,0 +1,493 @@
+{% extends "base.html" %}
+{% block title %}FSO - Cek Wilayah NIK{% endblock %}
+
+{% block content %}
+<style>
+:root {
+    --wilayah-bg: linear-gradient(160deg, #fff7ed 0%, #fffbf5 48%, #eff6ff 100%);
+    --wilayah-border: rgba(15, 23, 42, 0.08);
+    --wilayah-text: #0f172a;
+    --wilayah-muted: #64748b;
+    --wilayah-primary: #ea580c;
+    --wilayah-secondary: #2563eb;
+}
+
+.wilayah-shell {
+    margin: 1.5rem 0;
+    padding: 1.25rem;
+    border-radius: 24px;
+    border: 1px solid var(--wilayah-border);
+    background: var(--wilayah-bg);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.wilayah-hero,
+.wilayah-panel,
+.wilayah-stat,
+.wilayah-table-card,
+.wilayah-summary {
+    background: #fff;
+    border: 1px solid var(--wilayah-border);
+    border-radius: 20px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.06);
+}
+
+.wilayah-hero {
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    background:
+        radial-gradient(circle at top right, rgba(234, 88, 12, 0.18), transparent 32%),
+        radial-gradient(circle at left bottom, rgba(37, 99, 235, 0.14), transparent 28%),
+        linear-gradient(135deg, #ffffff 0%, #fff8f1 52%, #f5f9ff 100%);
+}
+
+.wilayah-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .45rem .85rem;
+    border-radius: 999px;
+    background: rgba(234, 88, 12, 0.1);
+    color: var(--wilayah-primary);
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+}
+
+.wilayah-title {
+    margin: .9rem 0 .45rem;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--wilayah-text);
+}
+
+.wilayah-subtitle {
+    margin: 0;
+    max-width: 760px;
+    color: var(--wilayah-muted);
+    font-size: .95rem;
+}
+
+.wilayah-panel {
+    padding: 1.3rem;
+    margin-bottom: 1.25rem;
+}
+
+.wilayah-label {
+    margin-bottom: .55rem;
+    color: var(--wilayah-text);
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.wilayah-input {
+    height: 48px;
+    border-radius: 14px;
+    border: 1px solid #cbd5e1;
+    font-weight: 600;
+}
+
+.wilayah-btn {
+    height: 48px;
+    border: none;
+    border-radius: 14px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #f97316, #2563eb);
+    box-shadow: 0 12px 24px rgba(249, 115, 22, 0.18);
+}
+
+.wilayah-stat {
+    height: 100%;
+    padding: 1.05rem 1.15rem;
+}
+
+.wilayah-stat-label {
+    margin: 0 0 .35rem;
+    color: var(--wilayah-muted);
+    font-size: .78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.wilayah-stat-value {
+    margin: 0;
+    color: var(--wilayah-text);
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.wilayah-stat-note {
+    margin-top: .45rem;
+    color: #94a3b8;
+    font-size: .82rem;
+}
+
+.wilayah-summary {
+    padding: 1.2rem;
+    margin-bottom: 1.25rem;
+    background: linear-gradient(135deg, #ffffff 0%, #fff8f1 55%, #f5f9ff 100%);
+}
+
+.wilayah-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .9rem;
+}
+
+.wilayah-summary-item {
+    padding: .9rem 1rem;
+    border-radius: 16px;
+    background: rgba(248, 250, 252, 0.95);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.wilayah-summary-key {
+    display: block;
+    margin-bottom: .32rem;
+    color: var(--wilayah-muted);
+    font-size: .76rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+.wilayah-summary-value {
+    margin: 0;
+    color: var(--wilayah-text);
+    font-size: .92rem;
+    font-weight: 700;
+    word-break: break-word;
+}
+
+.wilayah-table-card {
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+}
+
+.wilayah-table-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    background: linear-gradient(135deg, #ffffff 0%, #fff8f1 100%);
+}
+
+.wilayah-table-title {
+    margin: 0;
+    color: var(--wilayah-text);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.wilayah-table-subtitle {
+    margin: .2rem 0 0;
+    color: var(--wilayah-muted);
+    font-size: .82rem;
+}
+
+.wilayah-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .42rem .75rem;
+    border-radius: 999px;
+    background: #fff1e8;
+    color: var(--wilayah-primary);
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.wilayah-table-wrap {
+    max-height: 420px;
+    overflow: auto;
+}
+
+.wilayah-table {
+    margin-bottom: 0 !important;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: .84rem;
+}
+
+.wilayah-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #fff8f1 !important;
+    color: #334155;
+    font-size: .74rem;
+    font-weight: 800 !important;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    border-bottom: 1px solid #fed7aa !important;
+}
+
+.wilayah-table tbody tr:nth-child(even) {
+    background: #fffbf8;
+}
+
+.wilayah-table tbody tr:hover {
+    background: #eef6ff;
+}
+
+.wilayah-table td {
+    color: #1e293b;
+    border-color: #edf2f7;
+    vertical-align: top;
+}
+
+.wilayah-empty {
+    padding: 1rem 1.1rem;
+    border-radius: 16px;
+    border: 1px dashed #fdba74;
+    background: rgba(255, 247, 237, 0.75);
+    color: #475569;
+    font-weight: 600;
+}
+
+@media (max-width: 991.98px) {
+    .wilayah-shell {
+        padding: 1rem;
+        border-radius: 18px;
+    }
+
+    .wilayah-title {
+        font-size: 1.65rem;
+    }
+
+    .wilayah-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .wilayah-hero,
+    .wilayah-panel {
+        padding: 1.1rem;
+    }
+
+    .wilayah-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .wilayah-table-head {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+
+<div class="container-fluid">
+    <div class="wilayah-shell">
+        <div class="wilayah-hero">
+            <div class="wilayah-badge">
+                <i class="fas fa-map-marked-alt"></i>
+                Referensi Wilayah
+            </div>
+            <h1 class="wilayah-title">Cek Wilayah Berdasarkan NIK</h1>
+            <p class="wilayah-subtitle">
+                Validasi kode wilayah di `bill52.dil_alamat` lalu cocokkan dengan referensi kelurahan untuk melihat nama wilayah dan unit kerja terkait.
+            </p>
+        </div>
+
+        <div class="wilayah-panel">
+            <form method="POST">
+                <div class="form-row align-items-end">
+                    <div class="col-lg-9 mb-3">
+                        <label class="wilayah-label" for="nik">Nomor Induk Kependudukan</label>
+                        <input
+                            id="nik"
+                            type="text"
+                            class="form-control wilayah-input"
+                            name="nik"
+                            value="{{ nik }}"
+                            placeholder="Masukkan NIK"
+                            inputmode="numeric"
+                            required
+                        >
+                    </div>
+                    <div class="col-lg-3 mb-3">
+                        <button class="btn btn-primary btn-block wilayah-btn">
+                            <i class="fas fa-search mr-1"></i>Cek Wilayah
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        {% if nik %}
+        <div class="row mb-4">
+            <div class="col-md-4 mb-3">
+                <div class="wilayah-stat">
+                    <p class="wilayah-stat-label">NIK Dicek</p>
+                    <h2 class="wilayah-stat-value">{{ nik }}</h2>
+                    <div class="wilayah-stat-note">Input terakhir yang diproses pada halaman ini.</div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="wilayah-stat">
+                    <p class="wilayah-stat-label">Kode Wilayah DIL</p>
+                    <h2 class="wilayah-stat-value">{{ alamat_data|length }}</h2>
+                    <div class="wilayah-stat-note">Jumlah record kode provinsi, kabupaten, kecamatan, dan kelurahan dari `dil_alamat`.</div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="wilayah-stat">
+                    <p class="wilayah-stat-label">Referensi Kelurahan</p>
+                    <h2 class="wilayah-stat-value">{{ wilayah_data|length }}</h2>
+                    <div class="wilayah-stat-note">Jumlah record referensi wilayah yang berhasil dicocokkan.</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if wilayah_data %}
+        {% set wilayah = wilayah_data[0] %}
+        <div class="wilayah-summary">
+            <div class="wilayah-table-head px-0 pt-0">
+                <div>
+                    <h3 class="wilayah-table-title">Ringkasan Wilayah Utama</h3>
+                    <p class="wilayah-table-subtitle">Diambil dari hasil referensi kelurahan pertama yang cocok dengan NIK.</p>
+                </div>
+                <span class="wilayah-chip">
+                    <i class="fas fa-map-pin"></i>
+                    {{ wilayah_data|length }} referensi
+                </span>
+            </div>
+            <div class="wilayah-summary-grid">
+                <div class="wilayah-summary-item">
+                    <span class="wilayah-summary-key">Provinsi</span>
+                    <p class="wilayah-summary-value">{{ wilayah.nama_prov or '-' }} ({{ wilayah.kd_prov or '-' }})</p>
+                </div>
+                <div class="wilayah-summary-item">
+                    <span class="wilayah-summary-key">Kabupaten</span>
+                    <p class="wilayah-summary-value">{{ wilayah.nama_kab or '-' }} ({{ wilayah.kd_kab or '-' }})</p>
+                </div>
+                <div class="wilayah-summary-item">
+                    <span class="wilayah-summary-key">Kecamatan</span>
+                    <p class="wilayah-summary-value">{{ wilayah.nama_kec or '-' }} ({{ wilayah.kd_kec or '-' }})</p>
+                </div>
+                <div class="wilayah-summary-item">
+                    <span class="wilayah-summary-key">Kelurahan</span>
+                    <p class="wilayah-summary-value">{{ wilayah.nama_kel or '-' }} ({{ wilayah.kd_kel or '-' }})</p>
+                </div>
+                <div class="wilayah-summary-item">
+                    <span class="wilayah-summary-key">Unit UPI</span>
+                    <p class="wilayah-summary-value">{{ wilayah.unitupi or '-' }}</p>
+                </div>
+                <div class="wilayah-summary-item">
+                    <span class="wilayah-summary-key">Unit AP</span>
+                    <p class="wilayah-summary-value">{{ wilayah.unitap or '-' }}</p>
+                </div>
+                <div class="wilayah-summary-item">
+                    <span class="wilayah-summary-key">Unit UP</span>
+                    <p class="wilayah-summary-value">{{ wilayah.unitup or '-' }}</p>
+                </div>
+                <div class="wilayah-summary-item">
+                    <span class="wilayah-summary-key">Kode Pemda</span>
+                    <p class="wilayah-summary-value">{{ wilayah.kdpemda or '-' }}</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if alamat_data %}
+        <div class="wilayah-table-card">
+            <div class="wilayah-table-head">
+                <div>
+                    <h3 class="wilayah-table-title">Kode Wilayah dari DIL Alamat</h3>
+                    <p class="wilayah-table-subtitle">Hasil query langsung ke `bill52.dil_alamat` berdasarkan NIK.</p>
+                </div>
+                <span class="wilayah-chip">
+                    <i class="fas fa-database"></i>
+                    {{ alamat_data|length }} record
+                </span>
+            </div>
+            <div class="wilayah-table-wrap">
+                <table class="table table-bordered table-hover table-sm wilayah-table">
+                    <thead>
+                        <tr>
+                            <th>KD Prov</th>
+                            <th>KD Kab</th>
+                            <th>KD Kec</th>
+                            <th>KD Kel</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in alamat_data %}
+                        <tr>
+                            <td>{{ row.kd_prov or '-' }}</td>
+                            <td>{{ row.kd_kab or '-' }}</td>
+                            <td>{{ row.kd_kec or '-' }}</td>
+                            <td>{{ row.kd_kel or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if wilayah_data %}
+        <div class="wilayah-table-card mb-0">
+            <div class="wilayah-table-head">
+                <div>
+                    <h3 class="wilayah-table-title">Referensi Kelurahan dan Unit Kerja</h3>
+                    <p class="wilayah-table-subtitle">Hasil pencocokan `kd_kel` dari DIL ke `bill52.reff_kelurahan`.</p>
+                </div>
+                <span class="wilayah-chip">
+                    <i class="fas fa-table"></i>
+                    {{ wilayah_data|length }} record
+                </span>
+            </div>
+            <div class="wilayah-table-wrap">
+                <table class="table table-bordered table-hover table-sm wilayah-table">
+                    <thead>
+                        <tr>
+                            <th>KD Prov</th>
+                            <th>Nama Provinsi</th>
+                            <th>KD Kab</th>
+                            <th>Nama Kabupaten</th>
+                            <th>KD Kec</th>
+                            <th>Nama Kecamatan</th>
+                            <th>KD Kel</th>
+                            <th>Nama Kelurahan</th>
+                            <th>Unit UPI</th>
+                            <th>Unit AP</th>
+                            <th>Unit UP</th>
+                            <th>KD Pemda</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in wilayah_data %}
+                        <tr>
+                            <td>{{ row.kd_prov or '-' }}</td>
+                            <td>{{ row.nama_prov or '-' }}</td>
+                            <td>{{ row.kd_kab or '-' }}</td>
+                            <td>{{ row.nama_kab or '-' }}</td>
+                            <td>{{ row.kd_kec or '-' }}</td>
+                            <td>{{ row.nama_kec or '-' }}</td>
+                            <td>{{ row.kd_kel or '-' }}</td>
+                            <td>{{ row.nama_kel or '-' }}</td>
+                            <td>{{ row.unitupi or '-' }}</td>
+                            <td>{{ row.unitap or '-' }}</td>
+                            <td>{{ row.unitup or '-' }}</td>
+                            <td>{{ row.kdpemda or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% elif nik and not alamat_data %}
+        <div class="wilayah-empty">Tidak ditemukan data kode wilayah maupun referensi kelurahan untuk NIK tersebut.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

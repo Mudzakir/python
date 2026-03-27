@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+{% block title %}Captive Acquisition{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/style.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* ==========================================
+   CAPTIVE ACQUISITION - CORPORATE UI
+========================================== */
+
+/* ================= WRAPPER ================= */
+
+.container {
+    max-width: 1400px;
+}
+
+/* ================= HEADER ================= */
+
+h4 {
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: .4px;
+    color: #1f2d3d;
+}
+
+h6 {
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: .3px;
+}
+
+small {
+    font-size: 12px;
+    color: #6c757d;
+}
+
+/* ================= CARD ================= */
+
+.card {
+    border-radius: 20px !important;
+    border: 1px solid #e9edf3 !important;
+    box-shadow: 0 10px 28px rgba(0,0,0,.05) !important;
+}
+
+.card-body {
+    padding: 24px !important;
+}
+
+/* ================= FORM ================= */
+
+.form-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: #6c757d;
+}
+
+.form-control {
+    border-radius: 14px;
+    border: 1px solid #dcdfe6;
+    font-size: 14px;
+    padding: 12px;
+}
+
+.form-control-lg {
+    height: 50px;
+}
+
+textarea.form-control {
+    min-height: 140px;
+}
+
+.form-control:focus {
+    border-color: #274c8f;
+    box-shadow: 0 0 0 3px rgba(39,76,143,.15);
+}
+
+/* ================= BUTTON ================= */
+
+.btn-primary {
+    background: #274c8f;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background: #1f3b73;
+}
+
+.btn-success {
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.btn-outline-secondary {
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+/* ================= TABLE ================= */
+
+.table {
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background: #f4f6f9;
+    color: #34495e;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    border-bottom: 2px solid #e1e6ef;
+    white-space: nowrap;
+}
+
+.table tbody td {
+    font-size: 13px;
+    color: #2c3e50;
+    padding: 8px 10px;
+    border-bottom: 1px solid #f0f2f6;
+    white-space: nowrap;
+}
+
+.table-hover tbody tr:hover {
+    background: #eef3fb;
+    transition: .2s ease;
+}
+
+.table-sm td {
+    padding: 6px 8px;
+}
+
+/* ================= SCROLLABLE TABLE ================= */
+
+.table-responsive {
+    max-height: 70vh;
+    overflow: auto;
+    scrollbar-width: thin;
+}
+
+.table-responsive::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+    background: #cfd8e3;
+    border-radius: 10px;
+}
+
+/* ================= FLATPICKR CUSTOM ================= */
+
+.flatpickr-calendar {
+    border-radius: 14px !important;
+    box-shadow: 0 10px 28px rgba(0,0,0,.12);
+    border: none;
+}
+
+.flatpickr-monthSelect-month {
+    border-radius: 10px !important;
+}
+
+.flatpickr-monthSelect-month.selected {
+    background: #274c8f !important;
+    color: #fff !important;
+}
+
+/* ================= EXPORT BUTTON ================= */
+
+.btn-success {
+    background: #198754;
+    border: none;
+}
+
+.btn-success:hover {
+    background: #157347;
+}
+
+/* ================= ALERT (IF NEEDED FUTURE) ================= */
+
+.alert {
+    border-radius: 14px !important;
+    border: none;
+    font-size: 13px;
+}
+
+</style>
+
+<div class="container my-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="fw-semibold mb-0">
+                <i class="bi bi-database-check text-primary"></i>
+                Captive Acquisition
+            </h4>
+            <small class="text-muted">
+                Analisis pelanggan captive berdasarkan IDPEL
+            </small>
+        </div>
+    </div>
+
+    <!-- CARD FORM -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+
+            <form method="POST">
+
+                <!-- BLTH -->
+                <div class="mb-3">
+                    <label class="form-label small text-uppercase text-muted fw-semibold">
+                        BLTH
+                    </label>
+                    <input type="text"
+                           id="blth_display"
+                           class="form-control form-control-lg"
+                           placeholder="Pilih bulan"
+                           readonly>
+                    <input type="hidden"
+                           name="blth"
+                           id="blth"
+                           value="{{ request.form.blth }}">
+                </div>
+
+                <!-- IDPEL -->
+                <div class="mb-4">
+                    <label class="form-label small text-uppercase text-muted fw-semibold">
+                        IDPEL
+                    </label>
+                    <textarea name="idpel"
+                              class="form-control"
+                              rows="6"
+                              placeholder="Masukan masss"
+                              required>{{ request.form.idpel }}</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-play-fill"></i> Proses Data
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- HASIL -->
+{% if results %}
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body p-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-semibold mb-0">
+                <i class="bi bi-table"></i> Hasil Captive Acquisition
+            </h6>
+
+            <button type="button"
+                    class="btn btn-success btn-sm"
+                    onclick="exportExcel()">
+                <i class="bi bi-file-earmark-excel"></i> Export Excel
+            </button>
+        </div>
+
+        <div class="table-responsive" style="max-height:70vh">
+            <table id="tabel-captive"
+                   class="table table-sm table-bordered table-hover">
+
+                <thead class="table-light small">
+                    <tr>
+                        <th>No</th>
+                        {% for col in results[0].keys() %}
+                            <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in results %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        {% for col in row.keys() %}
+                            <td>{{ row[col] }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+</div>
+{% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/id.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    flatpickr("#blth_display", {
+        locale: "id",
+        allowInput: false,
+        plugins: [
+            new monthSelectPlugin({
+                shorthand: false,
+                dateFormat: "Ym",
+                altFormat: "F Y"
+            })
+        ],
+        onReady: function(selectedDates, dateStr, instance) {
+            if (document.getElementById("blth").value) {
+                instance.setDate(document.getElementById("blth").value);
+            }
+        },
+        onChange: function (_, dateStr) {
+            document.getElementById("blth").value = dateStr;
+        }
+    });
+});
+
+function exportExcel() {
+    const table = document.getElementById("tabel-captive");
+
+    if (!table) {
+        alert("Tabel tidak ditemukan");
+        return;
+    }
+
+    const wb = XLSX.utils.table_to_book(table, {
+        sheet: "Captive Acquisition"
+    });
+
+    const blth = document.getElementById("blth").value || "BLTH";
+
+    XLSX.writeFile(
+        wb,
+        `Pelanggan Captive Acquisition_${blth}.xlsx`
+    );
+}
+</script>
+{% endblock %}

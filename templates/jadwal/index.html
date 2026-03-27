@@ -1,0 +1,987 @@
+{% extends "base.html" %}
+{% block title %}Jadwal Shift{% endblock %}
+
+{% block content %}
+<style>
+:root {
+  --jd-bg: #f4f7fb;
+  --jd-paper: #ffffff;
+  --jd-text: #0f172a;
+  --jd-muted: #64748b;
+  --jd-border: #dbe3ef;
+  --jd-primary: #0f4aa0;
+  --jd-accent: #0d9488;
+  --jd-shadow: 0 14px 34px rgba(15, 23, 42, 0.1);
+}
+
+.jadwal-page {
+  color: var(--jd-text);
+}
+
+.jadwal-page .jadwal-card {
+  border: 1px solid var(--jd-border);
+  border-radius: 22px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+  box-shadow: var(--jd-shadow);
+  animation: jadwalFadeUp .45s ease-out;
+}
+
+.jadwal-page .jadwal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 24px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 88% -40%, rgba(255,255,255,.35), transparent 44%),
+    linear-gradient(120deg, #0b3b8a, #0d9488);
+}
+
+.jadwal-page .jadwal-header h4 {
+  margin: 0;
+  font-size: 1.14rem;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+
+.jadwal-page .jadwal-month {
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  border: 1px solid rgba(255,255,255,.4);
+  background: rgba(255,255,255,.18);
+}
+
+.jadwal-page .jadwal-filter {
+  background: linear-gradient(180deg, #f8fbff 0%, #f2f7fd 100%) !important;
+  border-bottom: 1px solid var(--jd-border) !important;
+}
+
+.jadwal-page .filter-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #4f5f77;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+
+.jadwal-page .jadwal-filter .form-control {
+  height: 44px !important;
+  border-radius: 12px !important;
+  border: 1px solid #cad5e6 !important;
+  background: #fff !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.jadwal-page .jadwal-filter .form-control:focus {
+  border-color: var(--jd-primary) !important;
+  box-shadow: 0 0 0 3px rgba(15, 74, 160, 0.16) !important;
+}
+
+.jadwal-page .btn-reset {
+  height: 44px !important;
+  border-radius: 12px !important;
+  background: linear-gradient(120deg, #0f172a, #1e293b) !important;
+  border: 0 !important;
+  letter-spacing: .02em;
+}
+
+.jadwal-page .btn-reset:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 9px 20px rgba(15, 23, 42, .2);
+}
+
+.jadwal-page .jadwal-body {
+  background: linear-gradient(180deg, #f8fbff 0%, #ffffff 32%);
+}
+
+.jadwal-page .jadwal-scroll {
+  position: relative;
+  overflow: auto;
+  max-height: 70vh;
+  scrollbar-width: thin;
+  scrollbar-color: #7fa2d9 #e9f0fa;
+}
+
+.jadwal-page .jadwal-table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  min-width: 100%;
+  width: max-content;
+}
+
+.jadwal-page .jadwal-table th,
+.jadwal-page .jadwal-table td {
+  border-right: 1px solid #ecf1f8;
+  border-bottom: 1px solid #ecf1f8;
+}
+
+.jadwal-page .jadwal-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  font-size: 11px;
+}
+
+.jadwal-page .jadwal-table thead tr:nth-child(1) th {
+  top: 0;
+  z-index: 60;
+  background: #e7f0fb !important;
+}
+
+.jadwal-page .jadwal-table thead tr:nth-child(2) th {
+  top: 39px;
+  z-index: 59;
+  background: #f2f7fd !important;
+}
+
+.jadwal-page .jadwal-table th:nth-child(1),
+.jadwal-page .jadwal-table td:nth-child(1) {
+  position: sticky;
+  left: 0;
+  z-index: 70;
+  width: 58px;
+  min-width: 58px;
+  background: #fff !important;
+}
+
+.jadwal-page .jadwal-table th:nth-child(2),
+.jadwal-page .jadwal-table td:nth-child(2) {
+  position: sticky;
+  left: 58px;
+  z-index: 70;
+  min-width: 255px;
+  background: #fff !important;
+}
+
+.jadwal-page .jadwal-table thead th:nth-child(1),
+.jadwal-page .jadwal-table thead th:nth-child(2) {
+  z-index: 100 !important;
+}
+
+.jadwal-page .jadwal-table tbody tr:nth-child(even) td {
+  background: rgba(247, 250, 255, .66);
+}
+
+.jadwal-page .jadwal-table tbody tr:hover td {
+  background: rgba(13, 148, 136, .06) !important;
+}
+
+.jadwal-page .jadwal-table tbody tr:hover td:nth-child(1),
+.jadwal-page .jadwal-table tbody tr:hover td:nth-child(2) {
+  background: #fff !important;
+}
+
+.jadwal-page .jadwal-table .shift {
+  min-width: 40px;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.65);
+}
+
+.jadwal-page .shift[data-tooltip] {
+  position: relative;
+}
+
+.jadwal-page .shift[data-tooltip]:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0f172a;
+  color: #fff;
+  font-size: 10px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  z-index: 999;
+}
+
+.jadwal-page #shiftCardContainer .card {
+  border-radius: 16px;
+  border: 1px solid #dce5f2;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+}
+
+.jadwal-page #shiftCardContainer .card-header {
+  background: linear-gradient(120deg, #0f4aa0 0%, #0d9488 100%) !important;
+  color: #ffffff !important;
+  border-bottom: 0 !important;
+}
+
+.jadwal-page #shiftCardContainer .card-header h6,
+.jadwal-page #shiftCardContainer .card-header small,
+.jadwal-page #shiftCardContainer .card-header .text-muted {
+  color: #ffffff !important;
+}
+
+.jadwal-page #shiftCardContainer .shift-list .list-group-item {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e6edf7 !important;
+}
+
+.jadwal-page #shiftCardContainer .shift-list .font-weight-medium {
+  color: #0f172a !important;
+  font-weight: 700;
+}
+
+.jadwal-page #shiftCardContainer .shift-list small {
+  color: #64748b !important;
+}
+
+.jadwal-page .pegawai-scroll {
+  max-height: 300px;
+  overflow: auto;
+}
+
+body .today-panel {
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+  z-index: 1040;
+  width: 260px;
+  border-radius: 16px;
+  overflow: hidden;
+  color: #fff !important;
+  border: 1px solid rgba(255,255,255,.24);
+  background: linear-gradient(145deg, #0b4d9e, #0f7db7) !important;
+  box-shadow: 0 16px 30px rgba(15, 23, 42, .24) !important;
+  animation: panelFloat .7s ease-out;
+}
+
+body .today-panel.minimized .panel-body,
+body .today-panel.minimized .panel-footer {
+  display: none;
+}
+
+body .today-panel .panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: transparent !important;
+}
+
+body .today-panel .panel-time {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #ffffff !important;
+}
+
+body .today-panel .panel-date {
+  font-size: .78rem;
+  opacity: .92;
+  margin-top: 4px;
+  color: rgba(255,255,255,.95) !important;
+}
+
+body .today-panel .panel-toggle {
+  border: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(255,255,255,.2);
+  color: #fff;
+  font-weight: 700;
+}
+
+body .today-panel .panel-body {
+  padding: 0 14px 10px;
+  background: #ffffff !important;
+}
+
+body .today-panel .stat {
+  display: flex;
+  justify-content: space-between;
+  font-size: .84rem;
+  padding: 4px 0;
+  color: #0f172a !important;
+  border-bottom: 1px dashed #dbe3ef !important;
+}
+
+body .today-panel .stat span {
+  background: transparent !important;
+  color: #0f172a !important;
+}
+
+body .today-panel .stat span:last-child {
+  font-weight: 800;
+  color: #0b4d9e !important;
+}
+
+body .today-panel .divider {
+  height: 1px;
+  margin: 7px 0;
+  background: #dbe3ef !important;
+}
+
+body .today-panel .panel-footer {
+  cursor: pointer;
+  text-align: center;
+  font-size: .76rem;
+  font-weight: 700;
+  padding: 8px 12px;
+  background: #eaf2ff !important;
+  color: #0b4d9e !important;
+}
+
+.jadwal-page .th-today {
+  background: linear-gradient(120deg, #0d9488, #0f4aa0) !important;
+  color: #fff !important;
+}
+
+.jadwal-page .td-today {
+  background: rgba(13, 148, 136, 0.12) !important;
+}
+
+.jadwal-page .th-weekend {
+  color: #b91c1c !important;
+  background: #fef2f2 !important;
+}
+
+.jadwal-page .td-weekend {
+  background: #fff7f7 !important;
+}
+
+@keyframes jadwalFadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes panelFloat {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 991px) {
+  .jadwal-page .jadwal-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  body .today-panel {
+    width: 220px;
+    right: 10px;
+    bottom: 10px;
+  }
+}
+
+@media (max-width: 768px) {
+  .jadwal-page .jadwal-filter .col-md-2 .btn-reset {
+    margin-top: 4px;
+  }
+
+  .jadwal-page .jadwal-table th:nth-child(2),
+  .jadwal-page .jadwal-table td:nth-child(2) {
+    min-width: 200px;
+  }
+}
+</style>
+
+<section class="content pt-3 jadwal-page">
+
+<div class="card jadwal-card">
+
+  <!-- ================= HEADER ================= -->
+  <div class="jadwal-header">
+    <h4 class="mb-0">
+      <i class="fas fa-calendar-alt mr-2"></i>
+      {{ title }}
+    </h4>
+    <span class="jadwal-month">{{ month }}</span>
+  </div>
+
+
+  <!-- ================= FILTER ================= -->
+<div class="jadwal-filter px-3 py-3 border-bottom bg-light">
+  <div class="row align-items-center g-2">
+
+    <!-- Cari Nama -->
+    <div class="col-md-4">
+      <label class="filter-label" for="searchNama">Nama Pegawai</label>
+      <input type="text"
+             id="searchNama"
+             class="form-control form-control-sm"
+             placeholder="Cari nama pegawai...">
+    </div>
+
+    <!-- Pilih Tanggal -->
+    <div class="col-md-3">
+      <label class="filter-label" for="filterTanggal">Tanggal</label>
+      <input type="date"
+             id="filterTanggal"
+             class="form-control form-control-sm">
+    </div>
+
+    <!-- Shift Selector -->
+    <div class="col-md-3">
+      <label class="filter-label" for="filterShiftToday">Mode Tampil</label>
+      <select id="filterShiftToday" class="form-control form-control-sm">
+        <option value="">Jadwal Excel</option>
+        <option value="1">Shift 1</option>
+        <option value="2">Shift 2</option>
+        <option value="3">Shift 3</option>
+        <option value="wfh1">WFH 1</option>
+        <option value="wfh2">WFH 2</option>
+        <option value="wfh3">WFH 3</option>
+        <option value="cuti">Cuti</option>
+        <option value="l">Libur</option>
+        <option value="semua">Shift (Tanggal Dipilih)</option>
+      </select>
+    </div>
+
+    <!-- Reset -->
+    <div class="col-md-2">
+      <label class="filter-label d-none d-md-block">&nbsp;</label>
+      <button class="btn btn-sm btn-secondary btn-reset w-100" onclick="resetView()">
+        Reset
+      </button>
+    </div>
+
+  </div>
+</div>
+
+
+
+  <!-- ================= SHIFT CARD VIEW ================= -->
+  <div id="shiftCardContainer" class="row px-3 py-3 d-none">
+
+    {% for key, label in {
+      '1':'Shift 1 (Pagi)',
+      '2':'Shift 2 (Sore)',
+      '3':'Shift 3 (Malam)',
+      'wfh1':'WFH Shift 1',
+      'wfh2':'WFH Shift 2',
+      'wfh3':'WFH Shift 3',
+      'cuti':'Cuti',
+      'l':'Libur',
+    }.items() %}
+    <div class="col-md-6 col-lg-4 col-xl-3 mb-4 shift-group mx-auto" data-shift="{{ key }}">
+      <div class="card shadow-sm h-100">
+
+        <div class="card-header text-center border-0 pt-4">
+          <h6 class="mb-1 font-weight-bold text-dark">
+            <i class="fas fa-clock mr-1"></i> {{ label }}
+          </h6>
+          <small class="text-muted">
+            <span class="count">0</span> Pegawai
+          </small>
+        </div>
+
+        <!-- tambahan -->
+        <div class="pegawai-scroll">
+          <ul class="list-group list-group-flush shift-list"></ul>
+        </div>
+
+      </div>
+    </div>
+    {% endfor %}
+
+  </div>
+
+  <!-- ================= TABLE ================= -->
+  <div class="jadwal-body">
+    <div class="jadwal-scroll">
+      <table class="jadwal-table" id="excelTable">
+        <thead>
+          <tr>
+            {% for col in number_row %}<th>{{ col }}</th>{% endfor %}
+          </tr>
+          <tr>
+            {% for day in day_row %}<th>{{ day }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in data %}
+          <tr>
+            <!-- NO -->
+            <td>{{ row[0] }}</td>
+
+            <!-- NAMA -->
+            <td class="pegawai-nama">
+              {{ row[1] }}
+            </td>
+
+            <!-- SHIFT HARIAN -->
+            {% for cell in row[2:] %}
+            <td>
+              <span class="shift {{ cell|lower }}">{{ cell }}</span>
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+          </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  const searchInput   = document.getElementById("searchNama");
+  const shiftSelect   = document.getElementById("filterShiftToday");
+  const dateInput     = document.getElementById("filterTanggal");
+
+  const table         = document.getElementById("excelTable");
+  const tbodyRows     = [...table.querySelectorAll("tbody tr")];
+
+  const cardContainer = document.getElementById("shiftCardContainer");
+
+  /* =============== AMBIL HEADER TANGGAL =============== */
+  const headerTanggal = [...document.querySelectorAll(".jadwal-table thead tr:first-child th")];
+
+  function getColIndexByTanggal(tanggal) {
+    let colIndex = -1;
+    headerTanggal.forEach((th, i) => {
+      if (parseInt(th.innerText) === tanggal) colIndex = i;
+    });
+    return colIndex;
+  }
+
+  /* =============== NORMALISASI SHIFT =============== */
+  function normalizeShift(kode) {
+    if (!kode) return "";
+    kode = kode.toLowerCase().trim();
+
+    if (kode === "c") return "cuti";
+    if (kode === "libur") return "l";
+    return kode;
+  }
+
+  /* =============== RESET =============== */
+  window.resetView = function () {
+    searchInput.value = "";
+    shiftSelect.value = "";
+    dateInput.value   = "";
+
+    cardContainer.classList.add("d-none");
+    table.style.display = "";
+
+    tbodyRows.forEach(row => row.style.display = "");
+  };
+
+  /* =============== FILTER UTAMA (COMBINE) =============== */
+  function applyFilters() {
+
+    const keyword = searchInput.value.toLowerCase().trim();
+    const shiftFilter = shiftSelect.value;
+
+    /* default tanggal = hari ini */
+    const tanggal = dateInput.value
+      ? new Date(dateInput.value).getDate()
+      : new Date().getDate();
+
+    const colIndex = getColIndexByTanggal(tanggal);
+
+    if (colIndex === -1) {
+      tbodyRows.forEach(row => row.style.display = "none");
+      return;
+    }
+
+    /* kalau pilih semua => tampilkan card mode */
+    if (shiftFilter === "semua") {
+      renderCardView(colIndex);
+      return;
+    }
+
+    /* mode table biasa */
+    table.style.display = "";
+    cardContainer.classList.add("d-none");
+
+    tbodyRows.forEach(row => {
+
+      const nama = row.querySelector(".pegawai-nama")?.innerText.toLowerCase() || "";
+      const cell = row.children[colIndex];
+
+      let kodeShift = "";
+      if (cell) {
+        const span = cell.querySelector(".shift");
+        if (span) {
+          kodeShift = [...span.classList].find(c => c !== "shift") || span.innerText;
+        }
+      }
+
+      kodeShift = normalizeShift(kodeShift);
+
+      const matchNama = !keyword || nama.includes(keyword);
+      const matchShift = !shiftFilter || shiftFilter === kodeShift;
+
+      row.style.display = (matchNama && matchShift) ? "" : "none";
+    });
+  }
+
+  /* =============== CARD VIEW (SEMUA SHIFT) =============== */
+  function renderCardView(colIndex) {
+
+    table.style.display = "none";
+    cardContainer.classList.remove("d-none");
+
+    document.querySelectorAll(".shift-list").forEach(ul => ul.innerHTML = "");
+    document.querySelectorAll(".shift-group").forEach(g => g.style.display = "");
+
+    const keyword = searchInput.value.toLowerCase().trim();
+
+    tbodyRows.forEach(row => {
+
+      const nama = row.querySelector(".pegawai-nama")?.innerText || "";
+      const namaLower = nama.toLowerCase();
+
+      if (keyword && !namaLower.includes(keyword)) return;
+
+      const cell = row.children[colIndex];
+      if (!cell) return;
+
+      const span = cell.querySelector(".shift");
+      if (!span) return;
+
+      let kode = [...span.classList].find(c => c !== "shift") || span.innerText;
+      kode = normalizeShift(kode);
+
+      if (!kode) return;
+
+      const ul = document.querySelector(`.shift-group[data-shift="${kode}"] .shift-list`);
+      if (!ul) return;
+
+      ul.insertAdjacentHTML("beforeend", `
+        <li class="list-group-item d-flex align-items-center py-2 border-0 border-bottom">
+          <img src="/static/img/fak2.png" width="34" class="rounded-circle mr-2">
+          <div>
+            <div class="font-weight-medium">${nama}</div>
+            <small class="text-muted">Divisi Ophar</small>
+          </div>
+        </li>
+      `);
+    });
+
+    /* update count & hide empty card */
+    document.querySelectorAll(".shift-group").forEach(group => {
+      const count = group.querySelectorAll("li").length;
+      group.querySelector(".count").innerText = count;
+      if (count === 0) group.style.display = "none";
+    });
+  }
+
+  /* =============== EVENT LISTENER =============== */
+  searchInput.addEventListener("input", applyFilters);
+  shiftSelect.addEventListener("change", applyFilters);
+  dateInput.addEventListener("change", applyFilters);
+
+});
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  const today = new Date();
+  const tanggalHariIni = today.getDate();
+
+  const headerTanggal = document.querySelectorAll(
+    "#excelTable thead tr:first-child th"
+  );
+
+  const headerHari = document.querySelectorAll(
+    "#excelTable thead tr:nth-child(2) th"
+  );
+
+  let colIndex = -1;
+
+  headerTanggal.forEach((th, index) => {
+    if (parseInt(th.innerText) === tanggalHariIni) {
+      colIndex = index;
+
+      th.classList.add("today");
+
+      /* Bungkus isi th */
+      const text = th.innerText;
+      th.innerHTML = `
+        <span class="th-today-wrapper">
+          ${text}
+          <span class="badge-today">TODAY</span>
+        </span>
+      `;
+
+      if (headerHari[index]) {
+        headerHari[index].classList.add("today-day");
+      }
+    }
+  });
+
+  if (colIndex === -1) return;
+
+  document.querySelectorAll("#excelTable tbody tr").forEach(tr => {
+    const td = tr.children[colIndex];
+    if (td) td.classList.add("today");
+  });
+
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  const tableWrapper = document.querySelector(".jadwal-scroll");
+  const table = document.getElementById("excelTable");
+  if (!tableWrapper || !table) return;
+
+  const today = new Date();
+  const todayDate = today.getDate();
+  const todayDay = today.getDay(); // 0=Min,6=Sab
+
+  const headerTanggal = [...table.querySelectorAll("thead tr:first-child th")];
+  const headerHari = [...table.querySelectorAll("thead tr:nth-child(2) th")];
+
+  let todayIndex = -1;
+
+  headerTanggal.forEach((th, i) => {
+    if (parseInt(th.innerText) === todayDate) {
+      todayIndex = i;
+      th.classList.add("th-today");
+    }
+  });
+
+  if (todayIndex === -1) return;
+
+  /* === WEEKEND DETECT === */
+  headerHari.forEach((th, i) => {
+    const hari = th.innerText.toLowerCase();
+    if (hari.includes("sab") || hari.includes("min")) {
+      th.classList.add("th-weekend");
+      table.querySelectorAll("tbody tr").forEach(tr => {
+        tr.children[i]?.classList.add("td-weekend");
+      });
+    }
+  });
+
+  /* === HIGHLIGHT BODY TODAY === */
+  table.querySelectorAll("tbody tr").forEach(tr => {
+    tr.children[todayIndex]?.classList.add("td-today");
+  });
+
+  /* === AUTO SCROLL === */
+  const targetTh = headerTanggal[todayIndex];
+  const wrapperRect = tableWrapper.getBoundingClientRect();
+  const thRect = targetTh.getBoundingClientRect();
+
+  const stickyOffset = 310; // NO + NAMA
+
+  tableWrapper.scrollTo({
+    left:
+      tableWrapper.scrollLeft +
+      (thRect.left - wrapperRect.left) -
+      stickyOffset,
+    behavior: "smooth"
+  });
+
+  /* === TOOLTIP SHIFT === */
+  table.querySelectorAll(".shift").forEach(el => {
+    const val = el.innerText.trim();
+    const map = {
+      "1": "Shift Pagi",
+      "2": "Shift Sore",
+      "3": "Shift Malam",
+      "l": "Libur",
+      "cuti": "Cuti",
+      "wfh1": "WFH Pagi",
+      "wfh2": "WFH Sore",
+      "wfh3": "WFH Malam"
+    };
+    el.dataset.tooltip = map[val.toLowerCase()] || "Shift";
+  });
+
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  const table = document.getElementById("excelTable");
+  const wrapper = document.querySelector(".jadwal-scroll");
+  if (!table || !wrapper) return;
+
+  const today = new Date().getDate();
+  const headerTanggal = [...table.querySelectorAll("thead tr:first-child th")];
+  const bodyRows = [...table.querySelectorAll("tbody tr")];
+
+  let todayIndex = headerTanggal.findIndex(
+    th => parseInt(th.innerText) === today
+  );
+  if (todayIndex === -1) return;
+
+  /* ================= CLICK TODAY HEADER ================= */
+  headerTanggal[todayIndex].style.cursor = "pointer";
+  headerTanggal[todayIndex].title = "Klik untuk filter pegawai hari ini";
+
+  headerTanggal[todayIndex].addEventListener("click", () => {
+    bodyRows.forEach(tr => {
+      const cell = tr.children[todayIndex];
+      tr.style.display = cell && cell.innerText.trim() ? "" : "none";
+    });
+  });
+
+  
+/* ================= STATISTIK DETAIL ================= */
+const stats = {
+  shift1: 0,
+  shift2: 0,
+  shift3: 0,
+  wfh1: 0,
+  wfh2: 0,
+  cuti: 0,
+  libur: 0
+};
+
+  bodyRows.forEach(tr => {
+
+  const cell = tr.children[todayIndex];
+  if (!cell) return;
+
+  const val = cell.innerText.toLowerCase().trim();
+
+  /* ===== SHIFT ===== */
+  if (val === "1" || val === "shift 1") stats.shift1++;
+  else if (val === "2" || val === "shift 2") stats.shift2++;
+  else if (val === "3" || val === "shift 3") stats.shift3++;
+
+  /* ===== WFH ===== */
+  else if (val === "wfh1" || val === "wfh 1") stats.wfh1++;
+  else if (val === "wfh2" || val === "wfh 2") stats.wfh2++;
+
+  /* ===== CUTI ===== */
+  else if (val === "cuti" || val === "c") stats.cuti++;
+
+  /* ===== LIBUR ===== */
+  else if (val === "l" || val === "libur") stats.libur++;
+
+});
+
+  
+ /* ================= FLOAT PANEL (ENHANCED) ================= */
+const panel = document.createElement("div");
+panel.className = "today-panel";
+panel.innerHTML = `
+  <div class="panel-header">
+    <div>
+      <div class="panel-time" id="live-time">--:--:--</div>
+      <div class="panel-date" id="live-date">---</div>
+    </div>
+    <button class="panel-toggle">-</button>
+  </div>
+
+  <div class="panel-body">
+
+    <div class="stat"><span>Shift 1</span><span>${stats.shift1}</span></div>
+    <div class="stat"><span>Shift 2</span><span>${stats.shift2}</span></div>
+    <div class="stat"><span>Shift 3</span><span>${stats.shift3}</span></div>
+
+    <div class="divider"></div>
+
+    <div class="stat"><span>WFH 1</span><span>${stats.wfh1}</span></div>
+    <div class="stat"><span>WFH 2</span><span>${stats.wfh2}</span></div>
+
+    <div class="divider"></div>
+
+    <div class="stat"><span>Cuti</span><span>${stats.cuti}</span></div>
+    <div class="stat"><span>Libur</span><span>${stats.libur}</span></div>
+
+  </div>
+
+  <div class="panel-footer">Fokus ke TODAY</div>
+`;
+
+document.body.appendChild(panel);
+
+function updateLiveDateTime() {
+  const now = new Date();
+
+  const time = now.toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit"
+  });
+
+  const date = now.toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "2-digit",
+    month: "long",
+    year: "numeric"
+  });
+
+  const timeEl = document.getElementById("live-time");
+  const dateEl = document.getElementById("live-date");
+
+  if (timeEl && dateEl) {
+    timeEl.textContent = time;
+    dateEl.textContent = date;
+  }
+}
+
+updateLiveDateTime();
+setInterval(updateLiveDateTime, 1000);
+
+
+
+
+/* ================== RESTORE STATE ================== */
+if (localStorage.getItem("todayPanelMin") === "1") {
+  panel.classList.add("minimized");
+}
+
+/* ================== MINIMIZE ================== */
+panel.querySelector(".panel-toggle").onclick = () => {
+  panel.classList.toggle("minimized");
+  localStorage.setItem(
+    "todayPanelMin",
+    panel.classList.contains("minimized") ? "1" : "0"
+  );
+};
+
+/* ================== FOCUS TODAY ================== */
+panel.querySelector(".panel-footer").onclick = () => {
+  const target = headerTanggal?.[todayIndex];
+  if (!target) return;
+
+  // scroll ke kolom
+  target.scrollIntoView({
+    behavior: "smooth",
+    inline: "center",
+    block: "nearest"
+  });
+
+  // highlight
+  document.querySelectorAll(".today-highlight")
+    .forEach(el => el.classList.remove("today-highlight"));
+
+  target.classList.add("today-highlight");
+};
+
+
+  /* ================= EMPTY STATE ================= */
+  bodyRows.forEach(tr => {
+    const cell = tr.children[todayIndex];
+    if (!cell || !cell.innerText.trim()) {
+      tr.style.opacity = .35;
+    }
+  });
+
+});
+</script>
+
+{% endblock %}

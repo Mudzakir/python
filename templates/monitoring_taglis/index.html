@@ -1,0 +1,288 @@
+﻿{% extends "base.html" %}
+{% block title %}Monitoring TAGLIS (OLAP){% endblock %}
+
+{% block extra_css %}
+<style>
+:root {
+    --taglis-primary: #0f4aa2;
+    --taglis-primary-soft: #eaf2ff;
+    --taglis-accent: #1f7a3e;
+    --taglis-border: #dbe5f1;
+    --taglis-text: #1b2a43;
+    --taglis-muted: #6f7f96;
+}
+
+.taglis-wrap {
+    padding: 18px 6px;
+}
+
+.taglis-page-head {
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #f8fbff, #eef4ff 55%, #f7fbff);
+    border: 1px solid #dfe9f7;
+    box-shadow: 0 10px 24px rgba(15, 42, 92, 0.07);
+}
+
+.taglis-title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--taglis-text);
+    letter-spacing: 0.2px;
+}
+
+.taglis-subtitle {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    color: var(--taglis-muted);
+}
+
+.taglis-card {
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid #dfe8f5;
+    box-shadow: 0 14px 34px rgba(18, 42, 77, 0.08) !important;
+}
+
+.taglis-card .card-header {
+    background: linear-gradient(120deg, #0b3f8f, #1159c5 55%, #1d73e7);
+    padding: 14px 18px;
+    border: 0;
+}
+
+.taglis-filter-box {
+    background: linear-gradient(180deg, #fcfdff, #f6f9ff);
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid var(--taglis-border);
+}
+
+.taglis-filter-box label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: #3b4f72;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.taglis-filter-box .form-control {
+    background: #fff !important;
+    border: 1px solid #ccd9ed;
+}
+
+.btn-search {
+    height: 44px;
+    font-weight: 800;
+}
+
+.taglis-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: #415570;
+    margin-bottom: 10px;
+}
+
+.taglis-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid #d6e4f8;
+    background: var(--taglis-primary-soft);
+    color: #19407a;
+    font-weight: 700;
+}
+
+.taglis-badge.success {
+    border-color: #cdebd7;
+    background: #ecfbf2;
+    color: #1f7a3e;
+}
+
+.table-scroll {
+    max-height: 62vh;
+    overflow: auto;
+    border-radius: 12px;
+    border: 1px solid var(--taglis-border);
+    background: #fff;
+}
+
+.table {
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+.table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #eef3fb !important;
+    color: #12325f !important;
+    font-weight: 800;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    border-bottom: 1px solid #d9e5f5;
+    white-space: nowrap;
+}
+
+.table td {
+    padding: 9px 12px;
+    white-space: nowrap;
+    vertical-align: middle;
+    border-color: #e8eff9;
+    color: #243958;
+}
+
+.table tbody tr:hover {
+    background: #f1f6ff;
+}
+
+.table tbody tr:nth-child(even) {
+    background: #fbfdff;
+}
+
+.empty-state {
+    padding: 24px 12px !important;
+    text-align: center;
+    color: #6a7c97;
+    font-style: italic;
+}
+
+@media (max-width: 768px) {
+    .taglis-wrap {
+        padding: 12px 0;
+    }
+
+    .taglis-page-head {
+        padding: 14px;
+    }
+
+    .taglis-filter-box {
+        padding: 14px;
+    }
+
+    .btn-search {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid taglis-wrap">
+    <div class="taglis-page-head">
+        <h1 class="taglis-title">
+            <i class="fas fa-chart-line mr-2 text-primary"></i>
+            Monitoring TAGLIS (OLAP)
+        </h1>
+        <p class="taglis-subtitle">Pantau data tagihan berdasarkan UNITUP dan periode THBLREK.</p>
+    </div>
+
+    <div class="card taglis-card">
+        <div class="card-header text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-chart-line mr-2"></i>
+                Monitoring TAGLIS (OLAP)
+            </h5>
+        </div>
+
+        <div class="card-body">
+            <div class="taglis-filter-box mb-4">
+                <form method="POST">
+                    <div class="form-row align-items-end">
+                        <div class="col-md-4 col-12 mb-2 mb-md-0">
+                            <label>UNITUP</label>
+                            <input type="text"
+                                   name="unitup"
+                                   class="form-control"
+                                   placeholder="Contoh: 31520"
+                                   value="{{ unitup or '' }}">
+                        </div>
+
+                        <div class="col-md-4 col-12 mb-2 mb-md-0">
+                            <label>THBLREK</label>
+                            <input type="text"
+                                   name="thblrek"
+                                   class="form-control"
+                                   placeholder="YYYYMM"
+                                   value="{{ thblrek or '' }}">
+                        </div>
+
+                        <div class="col-md-2 col-12 mb-2 mb-md-0">
+                            <button class="btn btn-primary btn-search w-100" type="submit">
+                                <i class="fas fa-search mr-1"></i>
+                                Cari
+                            </button>
+                        </div>
+
+                        <div class="col-md-2 col-12">
+                            <a href="{{ url_for('monitoring_taglis.export', unitup=unitup, thblrek=thblrek) }}"
+                               class="btn btn-success btn-search w-100">
+                                <i class="fas fa-file-excel mr-1"></i>
+                                Export
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="taglis-info">
+                <div>
+                    <span class="taglis-badge">
+                        <i class="fas fa-database"></i>
+                        Maksimal 200 data ditampilkan
+                    </span>
+                </div>
+                <div>
+                    <span class="taglis-badge success">
+                        <i class="fas fa-list-ol"></i>
+                        Total ditampilkan: {{ data|length }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="table-scroll">
+                <table class="table table-bordered table-hover table-sm">
+                    <thead>
+                    {% if data %}
+                    <tr>
+                        <th style="width:60px">No</th>
+                        {% for col in data[0].keys() %}
+                        <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                    {% endif %}
+                    </thead>
+
+                    <tbody>
+                    {% if not data %}
+                    <tr>
+                        <td colspan="100%" class="empty-state">
+                            Data belum tersedia. Gunakan filter UNITUP dan THBLREK lalu klik Cari.
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% for row in data %}
+                    <tr>
+                        <td class="text-center">{{ loop.index }}</td>
+                        {% for val in row.values() %}
+                        <td>{{ val }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

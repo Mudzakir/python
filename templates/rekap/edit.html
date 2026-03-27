@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% block title %}Edit Rekap{% endblock %}
+
+{% block content %}
+
+<style>
+body {
+    background: linear-gradient(180deg,#f2f2f7 0%, #e5e5ea 100%);
+}
+
+.pro-wrapper {
+    padding: 70px 20px;
+    min-height: 100vh;
+}
+
+.pro-card {
+    max-width: 880px;
+    margin: auto;
+    padding: 60px;
+    border-radius: 32px;
+    background: rgba(255,255,255,0.65);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    box-shadow:
+        0 40px 80px rgba(0,0,0,0.08),
+        inset 0 1px 0 rgba(255,255,255,0.6);
+    animation: slideUp .6s cubic-bezier(.22,1,.36,1);
+}
+
+@keyframes slideUp {
+    from {opacity:0; transform:translateY(40px);}
+    to {opacity:1; transform:translateY(0);}
+}
+
+.pro-title {
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: -0.6px;
+    color: #1d1d1f;
+}
+
+.pro-subtitle {
+    margin-top: 8px;
+    font-size: 16px;
+    color: #6e6e73;
+}
+
+.pro-chip {
+    margin-top: 14px;
+    display:inline-block;
+    padding: 6px 16px;
+    font-size: 12px;
+    border-radius: 30px;
+    background:#e8e8ed;
+    color:#1d1d1f;
+}
+
+.pro-grid {
+    margin-top: 40px;
+    display:grid;
+    grid-template-columns: repeat(auto-fit,minmax(260px,1fr));
+    gap: 20px;
+}
+
+.pro-group {
+    position: relative;
+}
+
+.pro-input {
+    width:100%;
+    padding: 20px 18px 10px 18px;
+    border-radius: 18px;
+    border:1px solid #d2d2d7;
+    background:white;
+    font-size:15px;
+    transition:.25s ease;
+}
+
+.pro-input:focus {
+    outline:none;
+    border-color:#0071e3;
+    box-shadow:0 0 0 4px rgba(0,113,227,.15);
+}
+
+.pro-input[readonly] {
+    background: #f8f9fb;
+    color: #404047;
+}
+
+.pro-label {
+    position:absolute;
+    top:16px;
+    left:18px;
+    font-size:14px;
+    color:#8e8e93;
+    transition:.2s ease;
+    pointer-events:none;
+    background:white;
+    padding:0 6px;
+}
+
+.pro-input:focus + .pro-label,
+.pro-input:not(:placeholder-shown) + .pro-label {
+    top:-8px;
+    font-size:11px;
+    color:#0071e3;
+}
+
+.pro-actions {
+    margin-top: 45px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.pro-save {
+    position:relative;
+    background:#0071e3;
+    border:none;
+    padding:15px 40px;
+    border-radius:22px;
+    color:white;
+    font-size:15px;
+    font-weight:500;
+    transition:.25s ease;
+    overflow:hidden;
+}
+
+.pro-save:hover {
+    background:#005ecb;
+    transform:scale(1.04);
+}
+
+.pro-save.loading {
+    pointer-events:none;
+    opacity:.8;
+}
+
+.pro-save.loading::after {
+    content:"";
+    position:absolute;
+    width:18px;
+    height:18px;
+    border:3px solid white;
+    border-top:3px solid transparent;
+    border-radius:50%;
+    right:20px;
+    top:50%;
+    transform:translateY(-50%);
+    animation:spin .8s linear infinite;
+}
+
+@keyframes spin {
+    from{transform:translateY(-50%) rotate(0);}
+    to{transform:translateY(-50%) rotate(360deg);}
+}
+
+.pro-cancel {
+    text-decoration:none;
+    color:#6e6e73;
+    font-size:15px;
+}
+
+.pro-cancel:hover {
+    color:#1d1d1f;
+}
+
+.helper-note {
+    margin-top: 16px;
+    color: #6e6e73;
+    font-size: 13px;
+}
+</style>
+
+<div class="pro-wrapper">
+<div class="pro-card">
+
+    <div class="pro-title">Edit Rekap</div>
+    <div class="pro-subtitle">Cukup isi IDPEL, skenario, dan THBLREK. Nilai rupiah akan diisi otomatis.</div>
+
+    {% if data.rid %}
+    <div class="pro-chip">Row ID: {{ data.rid }}</div>
+    {% endif %}
+
+    <form method="POST" id="proForm">
+
+        <div class="pro-grid">
+            <div class="pro-group">
+                <input type="text" name="idpel" value="{{ data.idpel or '' }}" placeholder=" " class="pro-input" required>
+                <label class="pro-label">IDPEL</label>
+            </div>
+
+            <div class="pro-group">
+                <input type="text" name="skenario" value="{{ data.skenario or '' }}" placeholder=" " class="pro-input" required>
+                <label class="pro-label">Skenario</label>
+            </div>
+
+            <div class="pro-group">
+                <input type="text" name="thblrek" value="{{ data.thblrek or '' }}" placeholder=" " class="pro-input" maxlength="6" required>
+                <label class="pro-label">THBLREK (YYYYMM)</label>
+            </div>
+
+            <div class="pro-group">
+                <input type="text" value="{{ data.invoice or 0 }}" placeholder=" " class="pro-input" readonly>
+                <label class="pro-label">Invoice (otomatis)</label>
+            </div>
+
+            <div class="pro-group">
+                <input type="text" value="{{ data.simulasi or 0 }}" placeholder=" " class="pro-input" readonly>
+                <label class="pro-label">Simulasi (otomatis)</label>
+            </div>
+
+            <div class="pro-group">
+                <input type="text" value="{{ data.selisih or 0 }}" placeholder=" " class="pro-input" readonly>
+                <label class="pro-label">Selisih (otomatis)</label>
+            </div>
+
+            <div class="pro-group">
+                <input type="text" value="{{ data.keterangan or '-' }}" placeholder=" " class="pro-input" readonly>
+                <label class="pro-label">Keterangan (otomatis)</label>
+            </div>
+
+            <div class="pro-group">
+                <input type="text" value="{{ data.rpmat or 0 }}" placeholder=" " class="pro-input" readonly>
+                <label class="pro-label">RPMAT (otomatis)</label>
+            </div>
+
+            <div class="pro-group">
+                <input type="text" value="{{ data.tertagih or 0 }}" placeholder=" " class="pro-input" readonly>
+                <label class="pro-label">Tertagih (otomatis)</label>
+            </div>
+        </div>
+
+        <div class="helper-note">
+            Nilai otomatis akan dihitung ulang saat tombol Save Changes ditekan.
+        </div>
+
+        <div class="pro-actions">
+            <a href="{{ url_for('rekap.rekap_index') }}" class="pro-cancel">
+                Cancel
+            </a>
+
+            <button type="submit" class="pro-save" id="saveBtn">
+                Save Changes
+            </button>
+        </div>
+
+    </form>
+
+</div>
+</div>
+
+<script>
+document.getElementById("proForm").addEventListener("submit", function() {
+    const btn = document.getElementById("saveBtn");
+    btn.classList.add("loading");
+});
+</script>
+
+{% endblock %}

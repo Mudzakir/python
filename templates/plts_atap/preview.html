@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+{% block title %}Preview PLTS{% endblock %}
+
+{% block content %}
+<section class="content pt-4">
+<div class="container-fluid">
+
+<div class="card preview-shell border-0">
+
+<div class="card-header preview-header border-0 d-flex justify-content-between align-items-center flex-wrap">
+    <div>
+        <h5 class="mb-1 preview-title">
+            <i class="fas fa-table mr-2"></i>
+            Preview Data Periode {{ thblrek_n }}
+        </h5>
+        <small class="preview-subtitle">
+            Tinjau data sebelum export file Excel final
+        </small>
+    </div>
+    <div class="preview-badge mt-3 mt-md-0">
+        Maks {{ max_preview }} baris per sheet
+    </div>
+</div>
+
+<div class="card-body">
+
+{% if data %}
+<ul class="nav nav-tabs custom-tabs" id="sheetTabs" role="tablist">
+    {% for key in data.keys() %}
+    <li class="nav-item">
+        <a class="nav-link {% if loop.first %}active{% endif %}"
+           data-toggle="tab"
+           href="#{{ key }}"
+           role="tab">
+            {{ key|upper }}
+        </a>
+    </li>
+    {% endfor %}
+</ul>
+
+<div class="tab-content mt-3">
+
+{% for key, value in data.items() %}
+{% set columns = value[0] %}
+{% set rows = value[1] %}
+
+<div class="tab-pane fade {% if loop.first %}show active{% endif %}"
+     id="{{ key }}"
+     role="tabpanel">
+
+{% if rows %}
+<div class="table-wrap">
+<div class="table-responsive custom-table-responsive">
+<table class="table table-sm table-bordered table-hover table-striped mb-0 custom-table">
+<thead class="custom-thead">
+<tr>
+    {% for col in columns %}
+    <th style="white-space:nowrap;">{{ col }}</th>
+    {% endfor %}
+</tr>
+</thead>
+<tbody>
+{% for row in rows %}
+<tr>
+    {% for cell in row %}
+    <td style="white-space:nowrap;">{{ cell }}</td>
+    {% endfor %}
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="mt-2 d-flex justify-content-between align-items-center flex-wrap">
+    <div class="small sheet-stats">
+        Total Data Asli: 
+        <strong>{{ "{:,}".format(total_data[key]) }}</strong>
+        <span class="mx-1">|</span>
+        Ditampilkan: 
+        <strong>{{ rows|length }}</strong>
+        dari {{ max_preview }}
+    </div>
+
+    {% if total_data[key] > max_preview %}
+    <span class="badge limit-badge mt-2 mt-md-0">
+        Preview Dibatasi
+    </span>
+    {% endif %}
+</div>
+
+{% else %}
+<div class="alert alert-warning empty-alert">
+    Tidak ada data.
+</div>
+{% endif %}
+
+</div>
+{% endfor %}
+
+</div>
+
+{% else %}
+<div class="alert alert-danger empty-alert">
+    Tidak ada data untuk periode ini.
+</div>
+{% endif %}
+
+<hr class="section-divider">
+
+<form method="POST" action="{{ url_for('plts_atap.export_excel') }}" class="export-form">
+    <input type="hidden" name="bulan_n" value="{{ thblrek_n[4:6] }}">
+    <input type="hidden" name="tahun_n" value="{{ thblrek_n[0:4] }}">
+    <input type="hidden" name="bulan_n1" value="{{ thblrek_n1[4:6] }}">
+    <input type="hidden" name="tahun_n1" value="{{ thblrek_n1[0:4] }}">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap">
+        <small class="export-note mb-2 mb-md-0">
+            Export menghasilkan file lengkap (tanpa batas preview).
+        </small>
+        <button type="submit"
+                class="btn export-btn btn-lg px-5">
+            <i class="fas fa-file-excel mr-2"></i>
+            Export Excel (Full Data)
+        </button>
+    </div>
+</form>
+
+</div>
+</div>
+
+</div>
+</section>
+
+<style>
+:root {
+    --brand-primary: #0f766e;
+    --brand-primary-dark: #115e59;
+    --accent-blue: #1d4ed8;
+    --surface-soft: #f4f8f7;
+    --surface-card: #ffffff;
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
+    --line-soft: #e5e7eb;
+}
+
+.preview-shell {
+    border-radius: 18px;
+    background: var(--surface-card);
+    box-shadow: 0 10px 26px rgba(17, 24, 39, 0.08);
+}
+
+.preview-header {
+    border-radius: 18px 18px 0 0;
+    color: #ffffff;
+    background:
+        radial-gradient(circle at 88% 20%, rgba(255, 255, 255, 0.18), transparent 30%),
+        linear-gradient(135deg, #1e3a8a, #1d4ed8);
+}
+
+.preview-title {
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+
+.preview-subtitle {
+    opacity: 0.88;
+}
+
+.preview-badge {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.custom-tabs {
+    border-bottom: 1px solid var(--line-soft);
+    gap: 4px;
+}
+
+.custom-tabs .nav-link {
+    border: none;
+    border-radius: 10px 10px 0 0;
+    color: #4b5563;
+    font-weight: 600;
+    padding: 10px 14px;
+}
+
+.custom-tabs .nav-link:hover {
+    color: var(--text-main);
+    background: #f8fafc;
+}
+
+.custom-tabs .nav-link.active {
+    color: var(--brand-primary-dark);
+    background: #ecf8f6;
+    border-bottom: 2px solid var(--brand-primary);
+}
+
+.table-wrap {
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.custom-table-responsive {
+    max-height: 500px;
+    overflow: auto;
+}
+
+.custom-table thead th,
+.custom-table .custom-thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #0f172a !important;
+    color: #f8fafc !important;
+    font-weight: 700 !important;
+    border-color: #1f2937 !important;
+}
+
+.custom-table thead th * {
+    color: #f8fafc !important;
+    opacity: 1 !important;
+}
+
+.custom-table td,
+.custom-table th {
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.sheet-stats {
+    color: var(--text-muted);
+}
+
+.limit-badge {
+    background: #e0f2fe;
+    color: #075985;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 999px;
+}
+
+.empty-alert {
+    border-radius: 10px;
+}
+
+.section-divider {
+    border-top: 1px solid var(--line-soft);
+}
+
+.export-note {
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.export-btn {
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    color: #ffffff;
+    background: linear-gradient(135deg, #0f766e, #0d9488);
+    box-shadow: 0 8px 18px rgba(17, 24, 39, 0.12);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.export-btn:hover {
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(17, 24, 39, 0.16);
+}
+
+@media (max-width: 768px) {
+    .preview-shell {
+        border-radius: 14px;
+    }
+
+    .preview-header {
+        border-radius: 14px 14px 0 0;
+    }
+
+    .preview-title {
+        font-size: 1.1rem;
+    }
+
+    .custom-tabs .nav-link {
+        font-size: 0.88rem;
+        padding: 8px 10px;
+    }
+}
+</style>
+{% endblock %}

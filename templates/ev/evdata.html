@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}EV Data{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/style.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt text-warning"></i>
+                    EV Data
+                </h5>
+                <small class="text-muted">Data Master Kendaraan Listrik</small>
+            </div>
+            <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-arrow-left"></i> Kembali
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="content">
+<div class="container-fluid">
+
+
+<!-- ================= PILIH THBL ================= -->
+<div class="card card-primary card-outline mb-4">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-calendar-alt"></i> Pilih Periode
+        </h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" class="form-inline">
+            <label class="mr-2 font-weight-bold">THBL</label>
+            <input type="text"
+                   id="thbl_display"
+                   class="form-control mr-2"
+                   placeholder="Pilih Bulan"
+                   readonly>
+            <input type="hidden"
+                   name="thbl"
+                   id="thbl"
+                   value="{{ thbl or '' }}"
+                   required>
+
+            <button class="btn btn-primary">
+                <i class="fas fa-eye"></i> Tampilkan
+            </button>
+
+            {% if data %}
+            <a href="{{ url_for('captive.evdata_export', thbl=thbl) }}"
+               class="btn btn-success ml-2">
+                <i class="fas fa-file-excel"></i> Export
+            </a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<!-- ================= INFO ================= -->
+{% if data %}
+<div class="alert alert-info">
+    <b>Periode:</b> {{ thbl }} <br>
+    <b>Total data:</b> {{ total }} baris <br>
+    <b>Ditampilkan:</b> {{ data|length }} baris (preview)
+</div>
+{% endif %}
+
+<!-- ================= HASIL ================= -->
+{% if data %}
+<div class="card card-success card-outline">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-table"></i> Data EV Periode {{ thbl }}
+        </h3>
+    </div>
+
+    <div class="card-body table-responsive p-0" style="max-height:65vh;">
+        <table class="table table-bordered table-hover table-sm text-nowrap">
+            <thead class="thead-light text-center">
+                <tr>
+                    <th>No</th>
+                    <th>IDPEL</th>
+                    <th>UNITUPI</th>
+                    <th>UNITAP</th>
+                    <th>UNITUP</th>
+                    <th>Tarif</th>
+                    <th>Daya</th>
+                    <th>KDPT</th>
+                    <th>Nama Pelanggan</th>
+                    <th>Alamat Pelanggan</th>
+                    <th>Nama Pemohon</th>
+                    <th>No HP</th>
+                    <th>Email</th>
+                    <th>Tgl Entri</th>
+                    <th>Status</th>
+                    <th>Layanan</th>
+                    <th>Keterangan</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in data %}
+                <tr>
+                    <td class="text-center">{{ loop.index }}</td>
+                    <td>{{ r[0] }}</td>
+                    <td>{{ r[1] }}</td>
+                    <td>{{ r[2] }}</td>
+                    <td>{{ r[3] }}</td>
+                    <td class="text-center">{{ r[4] }}</td>
+                    <td class="text-right">{{ r[5] }}</td>
+                    <td>{{ r[6] }}</td>
+                    <td>{{ r[7] }}</td>
+                    <td>{{ r[8] }}</td>
+                    <td>{{ r[9] }}</td>
+                    <td>{{ r[13] }}</td>
+                    <td>{{ r[14] }}</td>
+                    <td>{{ r[15] }}</td>
+                    <td>{{ r[20] }}</td>
+                    <td>{{ r[21] }}</td>
+                    <td>{{ r[22] or '' }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% elif thbl %}
+    <div class="alert alert-warning">
+        <i class="fas fa-info-circle"></i>
+        Data EV tidak ditemukan untuk periode <b>{{ thbl }}</b>
+    </div>
+{% endif %}
+
+
+</div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/id.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    flatpickr("#thbl_display", {
+        locale: "id",
+        allowInput: false,
+        plugins: [
+            new monthSelectPlugin({
+                shorthand: false,
+                dateFormat: "Ym",
+                altFormat: "F Y"
+            })
+        ],
+        onReady: function (_, __, instance) {
+            const hidden = document.getElementById("thbl");
+            if (hidden && hidden.value) {
+                instance.setDate(hidden.value);
+            }
+        },
+        onChange: function (_, dateStr) {
+            document.getElementById("thbl").value = dateStr;
+        }
+    });
+});
+</script>
+{% endblock %}

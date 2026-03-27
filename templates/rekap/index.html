@@ -1,0 +1,381 @@
+{% extends "base.html" %}
+{% block title %}Rekap PLTS{% endblock %}
+{% block content %}
+
+<style>
+/* ===============================
+   WOW PROFESSIONAL DASHBOARD
+================================ */
+
+body {
+    background:#f4f6f9;
+}
+
+/* CARD */
+.rekap-wrapper {
+    padding:60px 40px;
+}
+
+.rekap-card {
+    background:white;
+    border-radius:18px;
+    padding:40px;
+    box-shadow:0 10px 35px rgba(0,0,0,.05);
+    border:1px solid #edf0f4;
+    position:relative;
+}
+
+/* TOP ACCENT */
+.rekap-card::before {
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:5px;
+    background:linear-gradient(90deg,#2563eb,#06b6d4);
+    border-radius:18px 18px 0 0;
+}
+
+/* HEADER */
+.rekap-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+}
+
+.rekap-title {
+    font-size:26px;
+    font-weight:700;
+    color:#1f2937;
+}
+
+.rekap-subtitle {
+    font-size:14px;
+    color:#6b7280;
+}
+
+/* KPI */
+.kpi-bar {
+    display:flex;
+    gap:25px;
+    margin-bottom:30px;
+}
+
+.kpi-item {
+    background:#f9fafb;
+    padding:18px 22px;
+    border-radius:14px;
+    min-width:150px;
+}
+
+.kpi-value {
+    font-size:22px;
+    font-weight:700;
+    color:#111827;
+}
+
+.kpi-label {
+    font-size:12px;
+    color:#6b7280;
+}
+
+/* BUTTON */
+.rekap-btn {
+    background:#111827;
+    color:white;
+    padding:10px 22px;
+    border-radius:10px;
+    font-size:14px;
+    text-decoration:none;
+    transition:.2s;
+}
+
+.rekap-btn:hover {
+    background:#000;
+    transform:translateY(-2px);
+}
+
+/* SEARCH */
+.rekap-search {
+    margin-bottom:25px;
+}
+
+.rekap-search input {
+    width:100%;
+    max-width:400px;
+    padding:11px 14px;
+    border-radius:10px;
+    border:1px solid #e5e7eb;
+    font-size:14px;
+}
+
+/* TABLE */
+.table-responsive {
+    border-radius:14px;
+    overflow:hidden;
+}
+
+.rekap-table thead {
+    background:#f9fafb;
+}
+
+.rekap-table thead th {
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    padding:14px;
+    cursor:pointer;
+    color:#6b7280;
+}
+
+.rekap-table thead th:hover {
+    color:#111827;
+}
+
+.rekap-table tbody tr {
+    transition:.15s;
+}
+
+.rekap-table tbody tr:hover {
+    background:#f3f4f6;
+}
+
+.rekap-table td {
+    padding:14px;
+    font-size:14px;
+    border-bottom:1px solid #f1f3f6;
+}
+
+/* Highlight important column */
+.highlight-col {
+    font-weight:600;
+    color:#2563eb;
+}
+
+/* ACTION */
+.rekap-edit-btn {
+    background:#2563eb;
+    color:white;
+    padding:6px 14px;
+    border-radius:8px;
+    font-size:12px;
+    text-decoration:none;
+}
+
+/* EMPTY */
+.empty-state {
+    text-align:center;
+    padding:60px;
+    color:#9ca3af;
+}
+
+/* PAGINATION */
+.pagination {
+    display:flex;
+    gap:8px;
+    justify-content:flex-end;
+    margin-top:20px;
+}
+
+.page-btn {
+    padding:6px 12px;
+    border:1px solid #e5e7eb;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:13px;
+}
+
+.page-btn.active {
+    background:#111827;
+    color:white;
+}
+
+/* TABLE SCROLL FIX */
+.table-responsive {
+    border-radius:14px;
+    overflow-x:auto;
+    overflow-y:hidden;
+}
+
+/* Smooth scrollbar */
+.table-responsive::-webkit-scrollbar {
+    height:8px;
+}
+.table-responsive::-webkit-scrollbar-thumb {
+    background:#d1d5db;
+    border-radius:20px;
+}
+
+/* Force horizontal scroll if many columns */
+.rekap-table {
+    min-width:1000px;
+}
+
+/* Sticky Action column */
+.rekap-table th:last-child,
+.rekap-table td:last-child {
+    position:sticky;
+    right:0;
+    background:white;
+    z-index:2;
+    box-shadow:-6px 0 10px rgba(0,0,0,.05);
+}
+
+/* Better hover layering */
+.rekap-table tbody tr:hover td:last-child {
+    background:#f3f4f6;
+}
+</style>
+
+<div class="rekap-wrapper">
+<div class="rekap-card">
+
+<div class="rekap-header">
+    <div>
+        <div class="rekap-title">Rekap SIMULASI PLTS ATAP</div>
+        <div class="rekap-subtitle">
+            Monitoring & pengelolaan sistem
+        </div>
+    </div>
+
+    <a href="{{ url_for('rekap.download_excel') }}" class="rekap-btn">
+    Download Hasil
+    </a>
+</div>
+
+<!-- KPI -->
+<div class="kpi-bar">
+    <div class="kpi-item">
+        <div class="kpi-value" id="totalData">0</div>
+        <div class="kpi-label">Total Data</div>
+    </div>
+</div>
+
+<!-- SEARCH -->
+<div class="rekap-search">
+    <input type="text" id="searchInput" placeholder="Cari data...">
+</div>
+
+<!-- TABLE -->
+<div class="table-responsive">
+{% if data %}
+<table class="table rekap-table w-100" id="rekapTable">
+<thead>
+<tr>
+{% for col in columns %}
+    {% if col != 'rid' %}
+        <th onclick="sortTable({{ loop.index0 }})">{{ col }}</th>
+    {% endif %}
+{% endfor %}
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+{% for row in data %}
+<tr>
+{% for col in columns %}
+    {% if col != 'rid' %}
+        <td class="{% if col in ['idpel','thbl'] %}highlight-col{% endif %}">
+            {{ row[col] }}
+        </td>
+    {% endif %}
+{% endfor %}
+<td>
+<a href="{{ url_for('rekap.edit', rid=row['rid']) }}"
+   class="rekap-edit-btn">Edit</a>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="empty-state">
+    📊 Belum ada data tersedia
+</div>
+{% endif %}
+</div>
+
+</div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+    const table = document.getElementById("rekapTable");
+    const totalDataEl = document.getElementById("totalData");
+    const searchInput = document.getElementById("searchInput");
+
+    if(!table) {
+        if(totalDataEl) totalDataEl.innerText = 0;
+        return;
+    }
+
+    let rows = Array.from(table.querySelectorAll("tbody tr"));
+
+    // INIT COUNTER
+    updateCounter(rows);
+
+    // SEARCH
+    searchInput.addEventListener("keyup", function(){
+        let value = this.value.toLowerCase();
+        let visibleRows = [];
+
+        rows.forEach(row=>{
+            const match = row.innerText.toLowerCase().includes(value);
+            row.style.display = match ? "" : "none";
+            if(match) visibleRows.push(row);
+        });
+
+        updateCounter(visibleRows);
+    });
+
+    function updateCounter(rowList){
+        totalDataEl.innerText = rowList.length;
+    }
+
+});
+
+// SORT FUNCTION
+function sortTable(n) {
+    let table = document.getElementById("rekapTable");
+    let switching = true;
+    let dir = "asc";
+    let switchcount = 0;
+
+    while (switching) {
+        switching = false;
+        let rows = table.rows;
+
+        for (let i = 1; i < rows.length - 1; i++) {
+            let shouldSwitch = false;
+            let x = rows[i].getElementsByTagName("TD")[n];
+            let y = rows[i + 1].getElementsByTagName("TD")[n];
+
+            if (!x || !y) continue;
+
+            let xVal = x.innerText.trim().toLowerCase();
+            let yVal = y.innerText.trim().toLowerCase();
+
+            if (dir === "asc" ? xVal > yVal : xVal < yVal) {
+                shouldSwitch = true;
+                break;
+            }
+        }
+
+        if (shouldSwitch) {
+            rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+            switching = true;
+            switchcount++;
+        } else {
+            if (switchcount === 0 && dir === "asc") {
+                dir = "desc";
+                switching = true;
+            }
+        }
+    }
+}
+</script>
+
+{% endblock %}

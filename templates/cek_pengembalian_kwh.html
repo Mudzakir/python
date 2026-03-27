@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Cek Pengembalian Sisa KWH{% endblock %}
+
+{% block content %}
+<style>
+.kwh-shell {
+    max-width: 1320px;
+    margin: 0 auto;
+}
+
+.page-header {
+    border-radius: 16px;
+    padding: 18px 22px;
+    color: #fff;
+    background: linear-gradient(120deg, #15458a, #1f64c8 62%, #3292ff);
+    box-shadow: 0 14px 30px rgba(21, 69, 138, 0.2);
+}
+
+.page-title {
+    font-size: 1.08rem;
+    font-weight: 800;
+    margin: 0;
+}
+
+.page-subtitle {
+    margin-top: 4px;
+    font-size: .86rem;
+    opacity: .92;
+}
+
+.card-modern {
+    border-radius: 14px;
+    border: 1px solid #d9e4f5;
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(30, 58, 138, 0.08);
+    padding: 18px;
+}
+
+.search-box input {
+    border-radius: 10px 0 0 10px;
+    height: 44px;
+}
+
+.search-box button {
+    border-radius: 0 10px 10px 0;
+    height: 44px;
+    font-weight: 700;
+}
+
+.section-title {
+    font-weight: 800;
+    font-size: .9rem;
+    letter-spacing: .3px;
+}
+
+.divider {
+    height: 3px;
+    width: 54px;
+    background: linear-gradient(90deg, #1f64c8, #3292ff);
+    border-radius: 999px;
+    margin: 8px 0 14px;
+}
+
+.table-responsive {
+    max-height: 420px;
+    overflow: auto;
+    border: 1px solid #d7e2f2;
+    border-radius: 12px;
+}
+
+.table-modern {
+    margin-bottom: 0;
+}
+
+.table-modern thead th {
+    background: #eef3fc;
+    color: #1d3d73;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .35px;
+    white-space: nowrap;
+}
+
+.table-modern tbody td {
+    font-size: 12.5px;
+    white-space: nowrap;
+}
+
+.highlight-edit {
+    background: #fff8e7 !important;
+    color: #986700;
+    font-weight: 700;
+}
+
+.badge-status {
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.status-sukses { background: #e7f7ed; color: #0f6a39; }
+.status-proses { background: #fff6e1; color: #986700; }
+.status-gagal { background: #ffe9ed; color: #a61b2f; }
+</style>
+
+<section class="content pt-3">
+<div class="container-fluid kwh-shell">
+
+    <div class="page-header mb-4 d-flex justify-content-between align-items-center flex-wrap">
+        <div>
+            <div class="page-title"><i class="fas fa-bolt mr-1"></i>CEK PENGEMBALIAN SISA KWH</div>
+            <div class="page-subtitle">Monitoring transaksi pengembalian kWh sisa pelanggan.</div>
+        </div>
+
+        <form method="POST" class="search-box mt-3 mt-md-0">
+            <div class="input-group">
+                <input type="text"
+                       name="idpel"
+                       class="form-control"
+                       placeholder="Masukkan IDPEL..."
+                       value="{{ idpel or '' }}"
+                       required>
+                <div class="input-group-append">
+                    <button class="btn btn-primary px-4">
+                        <i class="fas fa-search"></i> Cek
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    {% if data_nometer %}
+    <div class="card card-modern p-4 mb-4">
+        <div class="section-title"><i class="fas fa-database mr-1"></i>Data Trans Nometer LPB</div>
+        <div class="divider"></div>
+        <div class="table-responsive">
+            <table class="table table-hover table-modern">
+                <thead>
+                    <tr>
+                        {% for key in data_nometer[0].keys() %}
+                        <th>{{ key }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data_nometer %}
+                    <tr>
+                        {% for key, value in row.items() %}
+                        <td class="{% if key == 'TGLEDIT' %}highlight-edit{% endif %}">
+                            {% if key == 'KETSTATUSAGENDA' %}
+                                {% if 'SUKSES' in value %}
+                                    <span class="badge-status status-sukses">{{ value }}</span>
+                                {% elif 'GAGAL' in value %}
+                                    <span class="badge-status status-gagal">{{ value }}</span>
+                                {% else %}
+                                    <span class="badge-status status-proses">{{ value }}</span>
+                                {% endif %}
+                            {% else %}
+                                {{ value if value else '-' }}
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if data_pengembalian %}
+    <div class="card card-modern p-4">
+        <div class="section-title"><i class="fas fa-exchange-alt mr-1"></i>Data Pengembalian KWH Sisa</div>
+        <div class="divider"></div>
+        <div class="table-responsive">
+            <table class="table table-hover table-modern">
+                <thead>
+                    <tr>
+                        {% for key in data_pengembalian[0].keys() %}
+                        <th>{{ key }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data_pengembalian %}
+                    <tr>
+                        {% for key, value in row.items() %}
+                        <td>{{ value if value else '-' }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+</section>
+{% endblock %}

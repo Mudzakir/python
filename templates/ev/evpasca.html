@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}EV Pascabayar{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/style.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt text-warning"></i>
+                    EV Pascabayar
+                </h5>
+                <small class="text-muted">Cek Postgre -> Insert Oracle -> Join Hasil Akhir</small>
+            </div>
+            <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-arrow-left"></i> Kembali
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="content">
+<div class="container-fluid">
+
+<div class="card card-primary card-outline mb-3">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-calendar-alt"></i> Pilih Periode
+        </h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" class="form-inline">
+            <label class="mr-2 font-weight-bold">THBL</label>
+            <input type="text" id="thbl_display" class="form-control mr-2" placeholder="Pilih Bulan" readonly>
+            <input type="hidden" name="thbl" id="thbl" value="{{ thbl or '' }}" required>
+
+            <button class="btn btn-primary mr-2" name="action" value="check">
+                <i class="fas fa-search"></i> Cek Query Postgre
+            </button>
+
+            {% if stage == 'checked' and total_pg > 0 %}
+            <button class="btn btn-warning mr-2" name="action" value="insert">
+                <i class="fas fa-database"></i> Insert Otomatis ke Oracle
+            </button>
+            {% endif %}
+
+            {% if stage == 'inserted' and final_data %}
+            <a href="{{ url_for('captive.evpasca_export', thbl=thbl) }}" class="btn btn-success">
+                <i class="fas fa-file-excel"></i> Download Excel
+            </a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">
+    <i class="fas fa-exclamation-triangle"></i> {{ error }}
+</div>
+{% endif %}
+
+{% if success %}
+<div class="alert alert-success">
+    <i class="fas fa-check-circle"></i> {{ success }}
+</div>
+{% endif %}
+
+{% if total_pg > 0 %}
+<div class="alert alert-info">
+    <b>Periode:</b> {{ thbl }}<br>
+    <b>Total hasil Postgre:</b> {{ total_pg }} baris<br>
+    <b>Ditampilkan:</b> {{ pg_data|length }} baris (preview max 1000)
+</div>
+{% elif thbl and stage == 'checked' %}
+<div class="alert alert-warning">
+    Data Postgre tidak ditemukan untuk periode <b>{{ thbl }}</b>.
+</div>
+{% endif %}
+
+{% if pg_data %}
+<div class="card card-info card-outline mb-3">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-table"></i> Preview Hasil Query Postgre
+        </h3>
+    </div>
+    <div class="card-body table-responsive p-0" style="max-height:60vh;">
+        <table class="table table-bordered table-hover text-nowrap table-sm">
+            <thead class="thead-light text-center">
+                <tr>
+                    <th>No</th>
+                    <th>THBL</th>
+                    <th>UNITUPI</th>
+                    <th>NAMA UPI</th>
+                    <th>UNITAP</th>
+                    <th>NAMA AP</th>
+                    <th>UNITUP</th>
+                    <th>NAMA UP</th>
+                    <th>IDPEL</th>
+                    <th>NAMA</th>
+                    <th>TARIFDAYA</th>
+                    <th>TARIF_KWH</th>
+                    <th>KWH_TOTAL</th>
+                    <th>KWH_CSMS</th>
+                    <th>RP_CMSS</th>
+                    <th>RUPIAH_DISKON_EV</th>
+                    <th>RP_NON_CSMS</th>
+                    <th>RPTOTAL</th>
+                    <th>RPTAG</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in pg_data %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ r[0] }}</td>
+                    <td>{{ r[1] }}</td>
+                    <td>{{ r[2] }}</td>
+                    <td>{{ r[3] }}</td>
+                    <td>{{ r[4] }}</td>
+                    <td>{{ r[5] }}</td>
+                    <td>{{ r[6] }}</td>
+                    <td>{{ r[7] }}</td>
+                    <td>{{ r[8] }}</td>
+                    <td>{{ r[9] }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(r[10]) if r[10] is not none else "-" }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(r[11]) if r[11] is not none else "-" }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(r[12]) if r[12] is not none else "-" }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(r[13]) if r[13] is not none else "-" }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(r[14]) if r[14] is not none else "-" }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(r[15]) if r[15] is not none else "-" }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(r[16]) if r[16] is not none else "-" }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(r[17]) if r[17] is not none else "-" }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% if final_data %}
+<div class="alert alert-success">
+    <b>Total hasil join Oracle:</b> {{ total_final }} baris
+</div>
+
+<div class="card card-success card-outline">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-table"></i> Hasil Join Final EV Pascabayar
+        </h3>
+    </div>
+    <div class="card-body table-responsive p-0" style="max-height:65vh;">
+        <table class="table table-bordered table-hover text-nowrap table-sm">
+            <thead class="thead-light text-center">
+                <tr>
+                    <th>NO</th>
+                    <th>THBL</th>
+                    <th>UNITUPI</th>
+                    <th>NAMAUPI</th>
+                    <th>UNITAP</th>
+                    <th>NAMAAP</th>
+                    <th>UNITUP</th>
+                    <th>NAMAUP</th>
+                    <th>IDPEL</th>
+                    <th>NAMA</th>
+                    <th>TARIF</th>
+                    <th>DAYA</th>
+                    <th>TARIF_KWH</th>
+                    <th>KWH_TOTAL</th>
+                    <th>KWH_CSMS</th>
+                    <th>RP_CMSS</th>
+                    <th>RUPIAH_DISKON_EV</th>
+                    <th>RP_NON_CSMS</th>
+                    <th>RPTOTAL</th>
+                    <th>RPTAG</th>
+                    <th>DISCOUNT_WH_AP2T</th>
+                    <th>REGULAR_WH_AP2T</th>
+                    <th>TOTAL_WH_AP2T</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in final_data %}
+                <tr>
+                    <td>{{ r[0] }}</td>
+                    <td>{{ r[1] }}</td>
+                    <td>{{ r[2] }}</td>
+                    <td>{{ r[3] }}</td>
+                    <td>{{ r[4] }}</td>
+                    <td>{{ r[5] }}</td>
+                    <td>{{ r[6] }}</td>
+                    <td>{{ r[7] }}</td>
+                    <td>{{ r[8] }}</td>
+                    <td>{{ r[9] }}</td>
+                    <td>{{ r[10] }}</td>
+                    <td class="text-right">{{ "{:,.0f}".format(r[11]) if r[11] is not none else "-" }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(r[12]) if r[12] is not none else "-" }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(r[13]) if r[13] is not none else "-" }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(r[14]) if r[14] is not none else "-" }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(r[15]) if r[15] is not none else "-" }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(r[16]) if r[16] is not none else "-" }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(r[17]) if r[17] is not none else "-" }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(r[18]) if r[18] is not none else "-" }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(r[19]) if r[19] is not none else "-" }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(r[20]) if r[20] is not none else "-" }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(r[21]) if r[21] is not none else "-" }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(r[22]) if r[22] is not none else "-" }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+</div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/id.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    flatpickr("#thbl_display", {
+        locale: "id",
+        allowInput: false,
+        plugins: [
+            new monthSelectPlugin({
+                shorthand: false,
+                dateFormat: "Ym",
+                altFormat: "F Y"
+            })
+        ],
+        onReady: function (_, __, instance) {
+            const hidden = document.getElementById("thbl");
+            if (hidden && hidden.value) {
+                instance.setDate(hidden.value);
+            }
+        },
+        onChange: function (_, dateStr) {
+            document.getElementById("thbl").value = dateStr;
+        }
+    });
+});
+</script>
+{% endblock %}

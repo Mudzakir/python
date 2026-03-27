@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Simulasi Postgre RM{% endblock %}
+
+{% block content %}
+<section class="content pt-4">
+<div class="container-fluid">
+
+<div class="card border-0 shadow-lg rounded-3 overflow-hidden">
+
+    <!-- ================= HEADER ================= -->
+    <div class="card-header text-white"
+         style="background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);">
+
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h4 class="mb-1 font-weight-bold">
+                    <i class="fas fa-bolt mr-2 text-warning"></i>
+                    SIMULASI POSTGRE RM
+                </h4>
+                <small class="opacity-75">
+                    Billing Export Engine • Postgre RM
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= BODY ================= -->
+    <div class="card-body p-5 bg-light">
+
+        <form method="POST" id="simulasiForm">
+
+            <!-- ===== INPUT SECTION ===== -->
+            <div class="row">
+
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-lg">
+                        <div class="card-body">
+                            <label class="font-weight-bold text-dark">
+                                <i class="fas fa-calendar-alt text-primary mr-2"></i>
+                                Periode (YYYYMM)
+                            </label>
+
+                            <input type="text"
+                                   name="bulan"
+                                   maxlength="6"
+                                   class="form-control form-control-lg shadow-sm"
+                                   placeholder="202603"
+                                   required>
+
+                            <small class="text-muted">
+                                Format: Tahun + Bulan
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm rounded-lg">
+                        <div class="card-body">
+                            <label class="font-weight-bold text-dark">
+                                <i class="fas fa-id-card text-primary mr-2"></i>
+                                IDPEL (1 baris 1 IDPEL)
+                            </label>
+
+                            <textarea name="idpel"
+                                      rows="6"
+                                      class="form-control shadow-sm"
+                                      placeholder="Masukkan IDPEL per baris..."
+                                      required></textarea>
+
+                            <small class="text-muted">
+                                Bisa input banyak IDPEL sekaligus
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ===== ACTION BUTTON ===== -->
+            <div class="text-center mt-4">
+                <button type="submit"
+                        id="btnProses"
+                        class="btn btn-primary btn-lg px-5 shadow-lg rounded-pill">
+                    <i class="fas fa-play mr-2"></i>
+                    Proses Simulasi
+                </button>
+            </div>
+
+        </form>
+
+        <!-- ===== LOADING OVERLAY ===== -->
+        <div id="loadingOverlay" class="text-center mt-4" style="display:none;">
+            <div class="spinner-border text-primary" style="width:3rem;height:3rem;"></div>
+            <p class="mt-3 font-weight-bold text-primary">
+                Memproses data... Mohon tunggu
+            </p>
+        </div>
+
+        <!-- ================= ALERT SECTION ================= -->
+
+        {% if error %}
+        <div class="alert alert-danger mt-4 shadow">
+            <i class="fas fa-times-circle mr-2"></i>
+            {{ error }}
+        </div>
+        {% endif %}
+
+        {% if results %}
+        <div class="card mt-4 border-0 shadow-lg rounded-lg">
+            <div class="card-header bg-success text-white font-weight-bold">
+                <i class="fas fa-check-circle mr-2"></i>
+                Simulasi Berhasil
+            </div>
+            <div class="card-body">
+
+                <!-- Statistik -->
+                <div class="row text-center mb-4">
+                    <div class="col-md-6">
+                        <div class="bg-success text-white p-3 rounded shadow-sm">
+                            <h3 class="mb-0">{{ results|length }}</h3>
+                            <small>File Generated</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="bg-warning text-dark p-3 rounded shadow-sm">
+                            <h3 class="mb-0">{{ not_found|length if not_found else 0 }}</h3>
+                            <small>IDPEL Not Found</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Download Grid -->
+                <div class="row">
+                    {% for file in results %}
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <a href="{{ url_for('simulasi_postgre_rm.download_file', filename=file) }}"
+                           class="btn btn-outline-success btn-block shadow-sm rounded-pill">
+                            <i class="fas fa-download mr-2"></i>
+                            {{ file }}
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+        {% endif %}
+
+        {% if not_found %}
+        <div class="alert alert-warning mt-4 shadow">
+            <strong>IDPEL Tidak Ditemukan:</strong>
+            <ul class="mb-0">
+                {% for id in not_found %}
+                <li>{{ id }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+</div>
+</section>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+document.getElementById("simulasiForm").addEventListener("submit", function() {
+    document.getElementById("btnProses").style.display = "none";
+    document.getElementById("loadingOverlay").style.display = "block";
+});
+</script>
+
+{% endblock %}

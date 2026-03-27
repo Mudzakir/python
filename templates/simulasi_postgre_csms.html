@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+
+{% block title %}Simulasi Postgre CSMS{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/style.css" rel="stylesheet">
+<style>
+  :root {
+    --pgcsms-ink: #14342e;
+    --pgcsms-brand: #0f766e;
+    --pgcsms-brand-soft: #d9f4ef;
+    --pgcsms-accent: #f59e0b;
+    --pgcsms-border: #d7e3e0;
+  }
+
+  .pgcsms-shell {
+    background: radial-gradient(circle at top right, #fef3c7 0%, #f5faf9 40%, #ecf7f4 100%);
+    border: 1px solid var(--pgcsms-border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .pgcsms-head {
+    background: linear-gradient(120deg, #0f766e 0%, #115e59 65%, #164e63 100%);
+    color: #fff;
+    padding: 20px 24px;
+  }
+
+  .pgcsms-kpi {
+    border: 1px solid var(--pgcsms-border);
+    border-radius: 14px;
+    background: #fff;
+    padding: 12px 14px;
+    min-height: 84px;
+  }
+
+  .pgcsms-kpi h3 {
+    margin: 0;
+    font-weight: 700;
+    color: var(--pgcsms-brand);
+  }
+
+  .pgcsms-card {
+    border: 1px solid var(--pgcsms-border);
+    border-radius: 14px;
+    background: #fff;
+    padding: 16px;
+    height: 100%;
+  }
+
+  .pgcsms-label {
+    color: var(--pgcsms-ink);
+    font-weight: 600;
+  }
+
+  .pgcsms-btn {
+    background: linear-gradient(120deg, #f59e0b 0%, #f97316 100%);
+    border: 0;
+    color: #fff;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 10px 22px;
+  }
+
+  .pgcsms-download {
+    border: 1px solid #b7dfd7;
+    background: linear-gradient(120deg, #ffffff 0%, #effcf9 100%);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+
+  .pgcsms-download-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #14544f;
+    word-break: break-all;
+  }
+
+  .pgcsms-loading {
+    display: none;
+    border: 1px dashed #8cc9bf;
+    border-radius: 12px;
+    background: #f4fbf9;
+    padding: 16px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="content pt-3">
+  <div class="container-fluid">
+    <div class="pgcsms-shell shadow-sm">
+      <div class="pgcsms-head">
+        <div class="d-flex flex-wrap align-items-center justify-content-between">
+          <div>
+            <h4 class="mb-1"><i class="fas fa-database mr-2"></i>Simulasi Postgre CSMS</h4>
+            <small class="opacity-75">Generator file CSMS berdasarkan data Postgre</small>
+          </div>
+          <div class="mt-2 mt-md-0">
+            <span class="badge badge-warning px-3 py-2">Template: CSMS_POSTGRE.xlsx</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 p-md-4">
+        <form method="POST" id="formSimulasiPostgreCsms">
+          <div class="row">
+            <div class="col-lg-4 mb-3">
+              <div class="pgcsms-card">
+                <label class="pgcsms-label mb-2">
+                  <i class="fas fa-calendar-alt text-warning mr-1"></i>THBLREK
+                </label>
+                <div class="input-group">
+                  <input type="text" id="bulan_display" class="form-control bg-light" placeholder="Pilih Bulan" readonly>
+                  <div class="input-group-append">
+                    <span class="input-group-text bg-warning text-white">
+                      <i class="fas fa-calendar"></i>
+                    </span>
+                  </div>
+                </div>
+                <input type="hidden" name="bulan" id="bulan">
+                <small class="text-muted d-block mt-2">Format otomatis <b>YYYYMM</b></small>
+              </div>
+            </div>
+
+            <div class="col-lg-8 mb-3">
+              <div class="pgcsms-card">
+                <label class="pgcsms-label mb-2">
+                  <i class="fas fa-id-card text-warning mr-1"></i>IDPEL (1 per baris)
+                </label>
+                <textarea name="idpel" class="form-control" rows="6" placeholder="Masukkan IDPEL Postgre CSMS..." required></textarea>
+                <small class="text-muted d-block mt-2">Contoh: 123456789012</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end">
+            <button id="btnProses" class="pgcsms-btn">
+              <i class="fas fa-play mr-1"></i>Proses Postgre CSMS
+            </button>
+          </div>
+        </form>
+
+        <div id="loadingBlock" class="pgcsms-loading mt-3 text-center">
+          <div class="spinner-border text-success mb-2"></div>
+          <div class="font-weight-bold text-success">Memproses simulasi, mohon tunggu...</div>
+        </div>
+
+        {% if results %}
+        <div class="row mt-4">
+          <div class="col-md-6 mb-3">
+            <div class="pgcsms-kpi">
+              <small class="text-muted d-block">File berhasil dibuat</small>
+              <h3>{{ results|length }}</h3>
+            </div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <div class="pgcsms-kpi">
+              <small class="text-muted d-block">IDPEL tidak ditemukan</small>
+              <h3>{{ not_found|length if not_found else 0 }}</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          {% for r in results %}
+          <div class="col-md-6 col-xl-4 mb-3">
+            <div class="pgcsms-download d-flex align-items-center justify-content-between">
+              <div class="pgcsms-download-name mr-2">{{ r }}</div>
+              <a href="{{ url_for('simulasi_postgre_csms.download_file', filename=r) }}" class="btn btn-success btn-sm rounded-pill">
+                <i class="fas fa-download"></i>
+              </a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if not_found %}
+        <div class="alert alert-warning mt-3 mb-0">
+          <strong>IDPEL Tidak Ditemukan:</strong>
+          <ul class="mb-0 mt-1">
+            {% for i in not_found %}
+            <li>{{ i }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="alert alert-danger mt-3 mb-0">
+          <i class="fas fa-exclamation-triangle mr-1"></i>{{ error }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/id.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+flatpickr("#bulan_display", {
+  locale: "id",
+  plugins: [new monthSelectPlugin({
+    shorthand: false,
+    dateFormat: "Ym",
+    altFormat: "F Y"
+  })],
+  onChange: function(_, dateStr) {
+    document.getElementById("bulan").value = dateStr;
+  }
+});
+</script>
+
+<script>
+document.getElementById("formSimulasiPostgreCsms").addEventListener("submit", function(e) {
+  const bulan = document.getElementById("bulan").value.trim();
+  const raw = document.querySelector('textarea[name="idpel"]').value.trim();
+  const list = raw.split(/\n+/).map(i => i.trim()).filter(i => i);
+  const invalid = list.filter(i => !/^\d{12}$/.test(i));
+
+  if (!bulan) {
+    e.preventDefault();
+    Swal.fire({ icon: "warning", title: "THBLREK belum dipilih" });
+    return;
+  }
+
+  if (!list.length) {
+    e.preventDefault();
+    Swal.fire({ icon: "warning", title: "IDPEL masih kosong" });
+    return;
+  }
+
+  if (invalid.length) {
+    e.preventDefault();
+    Swal.fire({
+      icon: "error",
+      title: "IDPEL Tidak Valid",
+      html: `<b>${invalid.length}</b> IDPEL harus 12 digit angka`
+    });
+    return;
+  }
+
+  document.getElementById("btnProses").disabled = true;
+  document.getElementById("loadingBlock").style.display = "block";
+});
+</script>
+
+{% if show_popup %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+{% if results and not_found|length == 0 %}
+  Swal.fire({
+    icon: "success",
+    title: "Simulasi Postgre CSMS Berhasil",
+    html: `<b>{{ results|length }}</b> file berhasil dibuat`
+  });
+{% elif results and not_found|length > 0 %}
+  Swal.fire({
+    icon: "warning",
+    title: "Simulasi Sebagian",
+    html: `<p><b>{{ results|length }}</b> file berhasil dibuat</p><p class="text-danger"><b>{{ not_found|length }}</b> IDPEL tidak ditemukan</p>`
+  });
+{% elif not_found and not_found|length > 0 %}
+  Swal.fire({
+    icon: "error",
+    title: "Simulasi Gagal",
+    html: `<b>{{ not_found|length }}</b> IDPEL tidak ditemukan`
+  });
+{% endif %}
+});
+</script>
+{% endif %}
+{% endblock %}

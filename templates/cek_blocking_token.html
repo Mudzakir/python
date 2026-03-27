@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}Cek Blocking Token{% endblock %}
+
+{% block content %}
+<style>
+.blocking-shell {
+    max-width: 1320px;
+    margin: 0 auto;
+}
+
+.page-header {
+    border-radius: 16px;
+    padding: 18px 22px;
+    color: #fff;
+    background: linear-gradient(120deg, #184183, #1e5ab0 55%, #2f79e3);
+    box-shadow: 0 14px 30px rgba(24, 65, 131, 0.2);
+}
+
+.page-title {
+    font-weight: 800;
+    font-size: 1.08rem;
+    margin: 0;
+}
+
+.page-subtitle {
+    margin-top: 4px;
+    font-size: .86rem;
+    opacity: .92;
+}
+
+.card-modern {
+    border-radius: 14px;
+    border: 1px solid #d9e4f5;
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(30, 58, 138, 0.08);
+    padding: 18px;
+    margin-bottom: 14px;
+}
+
+.search-box input {
+    border-radius: 10px 0 0 10px;
+    height: 44px;
+}
+
+.search-box button {
+    border-radius: 0 10px 10px 0;
+    height: 44px;
+    font-weight: 700;
+}
+
+.section-title {
+    font-weight: 800;
+    font-size: .9rem;
+    letter-spacing: .3px;
+}
+
+.divider {
+    height: 3px;
+    width: 54px;
+    background: linear-gradient(90deg, #1e5ab0, #2f79e3);
+    border-radius: 999px;
+    margin: 8px 0 14px;
+}
+
+.table-responsive {
+    max-height: 460px;
+    overflow: auto;
+    border: 1px solid #d7e2f2;
+    border-radius: 12px;
+}
+
+.table-modern {
+    margin-bottom: 0;
+}
+
+.table-modern thead th {
+    background: #eef3fc;
+    color: #1d3d73;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .35px;
+    white-space: nowrap;
+}
+
+.table-modern tbody td {
+    font-size: 12.5px;
+    white-space: nowrap;
+}
+</style>
+
+<section class="content pt-3">
+<div class="container-fluid blocking-shell">
+
+<div class="page-header mb-4">
+    <div class="page-title"><i class="fas fa-ban mr-2"></i>Cek Blocking Token</div>
+    <div class="page-subtitle">Monitoring data blocking token antara Oracle dan PostgreSQL.</div>
+</div>
+
+<div class="card-modern">
+    <form method="POST">
+        <div class="row align-items-end search-box">
+            <div class="col-md-6">
+                <label class="small font-weight-bold">Input IDPEL</label>
+                <div class="input-group">
+                    <input type="text"
+                           name="idpel"
+                           class="form-control"
+                           placeholder="Masukkan IDPEL..."
+                           required>
+                    <div class="input-group-append">
+                        <button class="btn btn-primary">
+                            <i class="fas fa-search"></i> Cek
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+{% if idpel %}
+<div class="card-modern">
+    <div class="section-title">Hasil Oracle</div>
+    <div class="divider"></div>
+    <div class="table-responsive">
+        {% if hasil_oracle %}
+        <table class="table table-modern text-nowrap">
+            <thead>
+                <tr>
+                    {% for col in oracle_columns %}
+                    <th>{{ col }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in hasil_oracle %}
+                <tr>
+                    {% for col in row %}
+                    <td>{{ col }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="alert alert-warning mb-0">Tidak ditemukan di Oracle.</div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card-modern">
+    <div class="section-title">Postgres - Log Bongkar</div>
+    <div class="divider"></div>
+    <div class="table-responsive">
+        {% if hasil_pg_log %}
+        <table class="table table-modern text-nowrap">
+            <thead>
+                <tr>
+                    {% for col in pg_log_columns %}
+                    <th>{{ col }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in hasil_pg_log %}
+                <tr>
+                    {% for col in row %}
+                    <td>{{ col }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="alert alert-warning mb-0">Tidak ditemukan di Postgres (`log_bongkar_prepaid`).</div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card-modern">
+    <div class="section-title">Postgres - DIL Prepaid</div>
+    <div class="divider"></div>
+    <div class="table-responsive">
+        {% if hasil_pg_dil %}
+        <table class="table table-modern text-nowrap">
+            <thead>
+                <tr>
+                    <th>IDPEL</th>
+                    <th>KD_TRF</th>
+                    <th>TARIF</th>
+                    <th>DAYA</th>
+                    <th>STATUSDOWNLOAD</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in hasil_pg_dil %}
+                <tr>
+                    <td>{{ row[0] }}</td>
+                    <td>{{ row[1] }}</td>
+                    <td>{{ row[2] }}</td>
+                    <td>{{ row[3] }}</td>
+                    <td>{{ row[4] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="alert alert-warning mb-0">Tidak ditemukan di Postgres (`dil_prepaid`).</div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+</div>
+</section>
+{% endblock %}

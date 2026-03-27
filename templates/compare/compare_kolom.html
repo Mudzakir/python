@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Compare Kolom DB{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  {% if error %}
+  <div class="alert alert-danger">
+    <i class="fas fa-exclamation-triangle mr-1"></i>
+    {{ error }}
+  </div>
+  {% endif %}
+
+  <!-- ================= FORM INPUT ================= -->
+  <div class="card card-outline card-primary">
+    <div class="card-header">
+      <h5 class="mb-0">
+        <i class="fas fa-exchange-alt mr-2"></i>
+        Compare Kolom Oracle vs PostgreSQL
+      </h5>
+    </div>
+
+    <form method="post">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6">
+            <label>
+              Oracle Table
+              <small class="text-muted">(format: SCHEMA.TABLE)</small>
+            </label>
+            <textarea name="oracle_table"
+                      class="form-control"
+                      rows="6"
+                      placeholder="MIGRASI_BILL52.TABLE_A&#10;MIGRASI_BILL52.TABLE_B">{{ oracle_table }}</textarea>
+          </div>
+
+          <div class="col-md-6">
+            <label>
+              PostgreSQL Table
+              <small class="text-muted">(format: schema.table)</small>
+            </label>
+            <textarea name="pg_table"
+                      class="form-control"
+                      rows="6"
+                      placeholder="bill52.table_a&#10;bill52.table_b">{{ pg_table }}</textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer text-right">
+        <button class="btn btn-primary">
+          <i class="fas fa-search mr-1"></i> Compare
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ================= HASIL ================= -->
+  {% if hasil %}
+  <div class="card mt-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <strong>Hasil Compare</strong>
+
+      <button class="btn btn-success btn-sm" onclick="exportExcel()">
+        <i class="fas fa-file-excel mr-1"></i> Export Excel
+      </button>
+    </div>
+
+    <div class="card-body table-responsive p-0" style="max-height: 70vh;">
+      <table class="table table-bordered table-sm table-hover mb-0 text-nowrap">
+        <thead class="thead-light sticky-top">
+          <tr>
+            {% for col in hasil[0].keys() %}
+              <th>{{ col }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for row in hasil %}
+          <tr class="{% if row.STATUS == 'OK' %}table-success{% else %}table-danger{% endif %}">
+            {% for key, val in row.items() %}
+              <td class="
+                {% if key == 'STATUS' %}font-weight-bold text-center{% endif %}
+                {% if key == 'SELISIH_ROWCOUNT' and val != 0 %}text-danger font-weight-bold{% endif %}
+              ">
+                {{ val }}
+              </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+{% if hasil %}
+<script>
+function exportExcel() {
+  fetch("{{ url_for('compare_kolom.export_excel') }}", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({{ hasil | tojson }})
+  })
+  .then(res => res.blob())
+  .then(blob => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "compare_oracle_postgres.xlsx";
+    a.click();
+  });
+}
+</script>
+{% endif %}
+{% endblock %}

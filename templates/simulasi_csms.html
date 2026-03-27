@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}Simulasi CSMS{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/style.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+
+<section class="content-header">
+    <div class="container-fluid">
+        <h5 class="mb-2 fw-semibold">
+            <i class="fas fa-file-excel text-warning"></i>
+            Simulasi CSMS
+        </h5>
+    </div>
+</section>
+
+<section class="content">
+<div class="container-fluid">
+
+<div class="card card-outline card-warning">
+<div class="card-header">
+    <h3 class="card-title">
+        <i class="fas fa-calculator text-warning"></i>
+        Permohonan Simulasi CSMS
+    </h3>
+</div>
+
+<div class="card-body">
+
+<form method="POST" id="formSimulasi">
+<div class="row">
+
+<!-- THBLREK -->
+<div class="form-group col-md-4">
+  <label class="fw-semibold mb-1">
+    <i class="fas fa-calendar-alt text-warning mr-1"></i>
+    THBLREK
+  </label>
+
+  <div class="input-group">
+    <input type="text"
+           id="bulan_display"
+           class="form-control bg-light"
+           placeholder="Pilih Bulan"
+           readonly>
+    <div class="input-group-append">
+      <span class="input-group-text bg-warning text-white">
+        <i class="fas fa-calendar"></i>
+      </span>
+    </div>
+  </div>
+
+  <input type="hidden" name="bulan" id="bulan">
+
+  <small class="form-text text-muted">
+    Format otomatis <b>YYYYMM</b> (partition THBLREK)
+  </small>
+</div>
+
+
+<!-- IDPEL -->
+<div class="form-group col-md-12 mt-3">
+    <label class="fw-semibold">IDPEL (1 per baris)</label>
+    <textarea name="idpel"
+              class="form-control"
+              rows="6"
+              placeholder="Masukkan IDPEL CSMS..."
+              required></textarea>
+</div>
+
+</div>
+
+<div class="text-right mt-3">
+    <button class="btn btn-warning px-4">
+        <i class="fas fa-play"></i> Proses CSMS
+    </button>
+</div>
+</form>
+
+<!-- ================= HASIL ================= -->
+{% if results %}
+<hr>
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+<thead class="small text-uppercase">
+<tr>
+    <th>No</th>
+    <th>Nama File</th>
+    <th class="text-center">Aksi</th>
+</tr>
+</thead>
+<tbody>
+{% for r in results %}
+<tr>
+    <td>{{ loop.index }}</td>
+    <td>{{ r }}</td>
+    <td class="text-center">
+        <a href="/download/{{ r }}"
+           class="btn btn-success btn-sm rounded-pill">
+            <i class="fas fa-download"></i>
+        </a>
+    </td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endif %}
+
+<!-- ================= NOT FOUND ================= -->
+{% if not_found %}
+<div class="alert alert-warning mt-3">
+<strong>IDPEL Tidak Ditemukan:</strong>
+<ul class="mb-0">
+{% for i in not_found %}
+<li>{{ i }}</li>
+{% endfor %}
+</ul>
+</div>
+{% endif %}
+
+<!-- ================= ERROR ================= -->
+{% if error %}
+<div class="alert alert-danger mt-3">
+<i class="fas fa-exclamation-triangle mr-1"></i>
+{{ error }}
+</div>
+{% endif %}
+
+</div>
+</div>
+
+</div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/id.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- FLATPICKR THBLREK -->
+<script>
+flatpickr("#bulan_display", {
+    locale: "id",
+    plugins: [new monthSelectPlugin({
+        shorthand: false,
+        dateFormat: "Ym",
+        altFormat: "F Y"
+    })],
+    onChange: function(_, dateStr) {
+        document.getElementById("bulan").value = dateStr;
+    }
+});
+</script>
+
+<!-- VALIDASI FORM -->
+<script>
+document.getElementById("formSimulasi").addEventListener("submit", function(e){
+
+    const bulan = document.getElementById("bulan").value.trim();
+    const raw   = document.querySelector('textarea[name="idpel"]').value.trim();
+    const list  = raw.split(/\n+/).map(i => i.trim()).filter(i => i);
+    const invalid = list.filter(i => !/^\d{12}$/.test(i));
+
+    const toast = (title) => {
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'warning',
+            title: title,
+            showConfirmButton: false,
+            timer: 2500
+        });
+    };
+
+    if (!bulan) {
+        e.preventDefault();
+        toast('THBLREK belum dipilih');
+        return;
+    }
+
+    if (!list.length) {
+        e.preventDefault();
+        toast('IDPEL masih kosong');
+        return;
+    }
+
+    if (invalid.length) {
+        e.preventDefault();
+        Swal.fire({
+            icon: 'error',
+            title: 'IDPEL Tidak Valid',
+            html: `<b>${invalid.length}</b> IDPEL harus 12 digit angka`
+        });
+        return;
+    }
+
+});
+</script>
+
+<!-- POPUP HASIL PROSES -->
+{% if show_popup %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+{% if results and not_found|length == 0 %}
+Swal.fire({
+    icon: 'success',
+    title: 'Simulasi CSMS Berhasil',
+    html: `<b>{{ results|length }}</b> file berhasil dibuat`,
+});
+
+{% elif results and not_found|length > 0 %}
+Swal.fire({
+    icon: 'warning',
+    title: 'Simulasi Sebagian',
+    html: `
+        <p><b>{{ results|length }}</b> file berhasil dibuat</p>
+        <p class="text-danger">
+            <b>{{ not_found|length }}</b> IDPEL tidak ditemukan
+        </p>
+    `
+});
+
+{% elif not_found and not_found|length > 0 %}
+Swal.fire({
+    icon: 'error',
+    title: 'Simulasi Gagal',
+    html: `<b>{{ not_found|length }}</b> IDPEL tidak ditemukan`
+});
+{% endif %}
+
+});
+</script>
+{% endif %}
+{% endblock %}

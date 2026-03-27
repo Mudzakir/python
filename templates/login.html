@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login | New MDM</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+:root{
+    --primary:#3b82f6;
+    --secondary:#06b6d4;
+    --card-bg:rgba(2,6,23,.75);
+    --border:rgba(255,255,255,.12);
+    --text:#e5e7eb;
+    --muted:#94a3b8;
+}
+
+body{
+    min-height:100vh;
+    background:
+        radial-gradient(circle at top,#1e3a8a 0%,#020617 55%),
+        linear-gradient(135deg,#020617,#020617);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:"Segoe UI",sans-serif;
+}
+
+.login-card{
+    width:100%;
+    max-width:380px;
+    padding:42px 38px;
+    background:var(--card-bg);
+    backdrop-filter:blur(14px);
+    border:1px solid var(--border);
+    border-radius:26px;
+    box-shadow:
+        0 40px 80px rgba(0,0,0,.6),
+        inset 0 1px 0 rgba(255,255,255,.05);
+    animation:fadeUp .6s ease;
+}
+
+@keyframes fadeUp{
+    from{opacity:0;transform:translateY(40px);}
+    to{opacity:1;transform:translateY(0);}
+}
+
+.logo{
+    font-size:30px;
+    font-weight:800;
+    background:linear-gradient(90deg,#60a5fa,#22d3ee);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.subtitle{
+    font-size:13px;
+    color:var(--muted);
+}
+
+.form-label{
+    font-size:12px;
+    letter-spacing:.3px;
+    color:var(--muted);
+}
+
+.input-group{
+    border-radius:16px;
+    overflow:hidden;
+}
+
+.input-group-text{
+    background:rgba(255,255,255,.06);
+    border:none;
+    color:#c7d2fe;
+}
+
+.form-control{
+    height:46px;
+    background:rgba(255,255,255,.04);
+    border:none;
+    color:#fff;
+}
+
+.form-control:focus{
+    box-shadow:none;
+    background:rgba(255,255,255,.07);
+}
+
+.form-control{
+    height:46px;
+    background:rgba(255,255,255,.08);
+    border:none;
+    color:#ffffff !important;
+    caret-color:#ffffff;   /* warna kursor ketik */
+}
+
+.form-control::placeholder{
+    color:rgba(255,255,255,.5);
+}
+
+.form-control:focus{
+    box-shadow:none;
+    background:rgba(255,255,255,.12);
+    color:#ffffff !important;
+}
+
+/* Fix Chrome autofill */
+input:-webkit-autofill,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:hover{
+    -webkit-text-fill-color:#ffffff;
+    -webkit-box-shadow:0 0 0px 1000px rgba(255,255,255,.08) inset;
+    transition:background-color 5000s ease-in-out 0s;
+}
+
+.btn-login{
+    height:50px;
+    border-radius:18px;
+    background:linear-gradient(90deg,var(--primary),var(--secondary));
+    border:none;
+    font-weight:700;
+    letter-spacing:.3px;
+    box-shadow:0 15px 35px rgba(59,130,246,.45);
+    transition:.25s;
+}
+
+.btn-login:hover{
+    transform:translateY(-1px);
+    box-shadow:0 20px 45px rgba(34,211,238,.55);
+}
+
+.btn-login:disabled{
+    opacity:.7;
+}
+
+.form-check-label{
+    font-size:13px;
+    color:var(--muted);
+}
+
+.alert{
+    border-radius:14px;
+    font-size:13px;
+}
+
+.footer-text{
+    font-size:11px;
+    text-align:center;
+    color:#64748b;
+    margin-top:22px;
+}
+
+.eye-btn{
+    background:transparent;
+    border:none;
+    color:#c7d2fe;
+}
+
+.eye-btn:hover{
+    color:#fff;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-card">
+
+    <div class="text-center mb-4">
+        <div class="logo">⚡ New MDM</div>
+        <div class="subtitle">Enterprise Monitoring System</div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{category}} py-2">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <form method="POST" id="loginForm">
+
+        <!-- USERNAME -->
+        <div class="mb-3">
+            <label class="form-label">USERNAME</label>
+            <div class="input-group">
+                <span class="input-group-text">
+                    <i class="bi bi-person"></i>
+                </span>
+                <input type="text" name="username" id="username"
+                       class="form-control" required>
+            </div>
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="mb-2">
+            <label class="form-label">PASSWORD</label>
+            <div class="input-group">
+                <span class="input-group-text">
+                    <i class="bi bi-lock"></i>
+                </span>
+                <input type="password" name="password" id="password"
+                       class="form-control" required>
+                <button type="button" class="eye-btn px-3"
+                        onclick="togglePassword()">
+                    <i id="eyeIcon" class="bi bi-eye"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- REMEMBER -->
+        <div class="form-check my-3">
+            <input class="form-check-input" type="checkbox" id="remember">
+            <label class="form-check-label" for="remember">
+                Ingat username
+            </label>
+        </div>
+
+        <!-- LOGIN -->
+        <button class="btn btn-login w-100 text-white" id="loginBtn">
+            <span id="btnText">Login</span>
+            <span id="spinner" class="spinner-border spinner-border-sm d-none"></span>
+        </button>
+
+    </form>
+
+    <div class="footer-text">
+        © 2025 New MDM
+    </div>
+
+</div>
+
+<script>
+function togglePassword(){
+    const pwd=document.getElementById('password');
+    const icon=document.getElementById('eyeIcon');
+    pwd.type=pwd.type==='password'?'text':'password';
+    icon.classList.toggle('bi-eye');
+    icon.classList.toggle('bi-eye-slash');
+}
+
+document.getElementById('loginForm').addEventListener('submit',()=>{
+    btnText.classList.add('d-none');
+    spinner.classList.remove('d-none');
+    loginBtn.disabled=true;
+});
+
+/* remember username */
+const u=document.getElementById('username');
+const r=document.getElementById('remember');
+
+if(localStorage.getItem('rememberUser')){
+    u.value=localStorage.getItem('rememberUser');
+    r.checked=true;
+}
+
+r.addEventListener('change',()=>{
+    r.checked
+        ? localStorage.setItem('rememberUser',u.value)
+        : localStorage.removeItem('rememberUser');
+});
+
+u.addEventListener('input',()=>{
+    if(r.checked) localStorage.setItem('rememberUser',u.value);
+});
+</script>
+
+</body>
+</html>

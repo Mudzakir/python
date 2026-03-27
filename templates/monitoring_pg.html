@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+{% block title %}Monitoring User PostgreSQL{% endblock %}
+
+{% block content %}
+
+<style>
+
+:root {
+  --pg-bg-soft: linear-gradient(160deg, #f5f9ff 0%, #f9fbff 45%, #eef3ff 100%);
+  --pg-border: rgba(17, 24, 39, 0.08);
+  --pg-text: #0f172a;
+  --pg-muted: #64748b;
+}
+
+.monitoring-shell {
+  background: var(--pg-bg-soft);
+  border: 1px solid var(--pg-border);
+  border-radius: 22px;
+  padding: 1.25rem;
+}
+
+.toolbar-card,
+.premium-card {
+  border: 1px solid var(--pg-border);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+}
+
+.toolbar-card {
+  padding: 1rem;
+}
+
+.toolbar-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--pg-text);
+}
+
+.toolbar-subtitle {
+  color: var(--pg-muted);
+  font-size: .84rem;
+}
+
+.toolbar-input {
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, .45);
+}
+
+.toolbar-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 .2rem rgba(59, 130, 246, .15);
+}
+
+.btn-premium {
+  border-radius: 12px;
+  font-weight: 600;
+  padding: .5rem .9rem;
+}
+
+.premium-card {
+  overflow: hidden;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.premium-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.10);
+}
+
+.premium-card .card-header {
+  background: linear-gradient(140deg, #ffffff 0%, #f8fbff 60%, #f2f6ff 100%);
+  border-bottom: 1px solid var(--pg-border);
+  padding: .9rem 1rem;
+}
+
+.premium-title {
+  font-weight: 700;
+  color: var(--pg-text);
+}
+
+.summary-table th {
+  font-size: .83rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #475569;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fbff;
+}
+
+.summary-table td {
+  border-color: #eef2f7;
+}
+
+.table-scroll-premium {
+  max-height: 440px;
+  overflow: auto;
+  border: 1px solid #e8edf5;
+  border-radius: 14px;
+}
+
+.table-premium {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: .92rem;
+}
+
+.table-premium thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #f8fbff;
+  color: #334155;
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  border-bottom: 1px solid #dde5f1;
+}
+
+.table-premium tbody tr {
+  transition: background-color .2s ease;
+}
+
+.table-premium tbody tr:nth-child(even) {
+  background: #fbfdff;
+}
+
+.table-premium tbody tr:hover {
+  background: #edf4ff;
+}
+
+.table-premium td {
+  border-color: #ecf1f7;
+  vertical-align: middle;
+}
+
+.table-scroll-premium::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.table-scroll-premium::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 10px;
+}
+
+.table-scroll-premium::-webkit-scrollbar-thumb {
+  background: #c5d1e2;
+  border-radius: 10px;
+}
+
+.table-scroll-premium::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+@media (max-width: 768px) {
+  .monitoring-shell {
+    border-radius: 16px;
+    padding: .9rem;
+  }
+
+  .toolbar-card {
+    padding: .85rem;
+  }
+
+  .btn-premium {
+    width: 100%;
+  }
+}
+
+</style>
+
+<div class="container-fluid">
+  <div class="monitoring-shell">
+
+  <!-- ================= SEARCH & EXPORT ================= -->
+  <div class="toolbar-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+      <div>
+        <div class="toolbar-title">
+          <i class="fas fa-chart-line text-primary me-2"></i>Monitoring PostgreSQL
+        </div>
+        <div class="toolbar-subtitle">Pantau status user aktif, pensiun, dan inactivity di satu panel.</div>
+      </div>
+    </div>
+
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-12 col-md-4">
+        <input
+          type="text"
+          name="id_user"
+          value="{{ keyword or '' }}"
+          class="form-control toolbar-input"
+          placeholder="Cari ID User..."
+        >
+      </div>
+
+      <div class="col-6 col-md-auto">
+        <button class="btn btn-primary btn-premium w-100">
+          <i class="fas fa-search"></i> Cari
+        </button>
+      </div>
+
+      <div class="col-6 col-md-auto">
+        <a href="/monitoring-pg/export?id_user={{ keyword }}" class="btn btn-success btn-premium w-100">
+          <i class="fas fa-file-excel"></i> Export Excel
+        </a>
+      </div>
+
+      {% if keyword %}
+      <div class="col-12 col-md-auto">
+        <a href="/monitoring-pg" class="btn btn-outline-secondary btn-premium w-100">
+          Reset
+        </a>
+      </div>
+      {% endif %}
+    </form>
+  </div>
+
+  <!-- ================= SUMMARY ================= -->
+  <div class="card premium-card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0 premium-title">
+        <i class="fas fa-users text-primary"></i> Monitoring User Digital
+      </h5>
+    </div>
+    <div class="card-body p-3">
+      <table class="table summary-table text-center mb-0">
+        <thead>
+          <tr>
+            <th>Service</th>
+            <th>User Aktif</th>
+            <th>User Non Aktif</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{{ summary.service_group }}</td>
+            <td class="text-success font-weight-bold">{{ summary.user_aktif }}</td>
+            <td class="text-danger font-weight-bold">{{ summary.user_non_aktif }}</td>
+            <td class="font-weight-bold">{{ summary.total_user }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ================= USER PENSIUN ================= -->
+  <div class="card premium-card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h6 class="mb-0 premium-title">
+        <i class="fas fa-user-slash text-warning"></i>
+        User Pensiun / Non Aktif
+      </h6>
+      <span class="badge bg-warning text-dark">
+        {{ user_pensiun|length if user_pensiun else 0 }} Data
+      </span>
+    </div>
+
+    <div class="card-body p-3">
+      <div class="table-scroll-premium">
+        <table class="table table-sm table-premium mb-0">
+          <thead>
+            <tr>
+              <th>ID User</th>
+              <th>Nama</th>
+              <th>Tgl Berhenti</th>
+              <th>Tgl Penonaktifan</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if user_pensiun %}
+              {% for u in user_pensiun %}
+              <tr>
+                <td>{{ u.id_user }}</td>
+                <td>{{ u.nama_pegawai }}</td>
+                <td>{{ u.tgl_berhenti }}</td>
+                <td>{{ u.tgl_penonaktifan }}</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="4" class="text-center text-muted">
+                  Data tidak ditemukan
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= USER TIDAK LOGIN > 90 HARI ================= -->
+  <div class="card premium-card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h6 class="mb-0 premium-title">
+        <i class="fas fa-clock text-danger"></i>
+        Tidak Login &gt; 90 Hari
+      </h6>
+      <span class="badge bg-danger">
+        {{ user_90_hari|length if user_90_hari else 0 }} Data
+      </span>
+    </div>
+
+    <div class="card-body p-3">
+      <div class="table-scroll-premium">
+        <table class="table table-sm table-premium mb-0">
+          <thead>
+            <tr>
+              <th>ID User</th>
+              <th>Nama</th>
+              <th>Hari Tidak Login</th>
+              <th>Login Terakhir</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if user_90_hari %}
+              {% for u in user_90_hari %}
+              <tr>
+                <td>{{ u.id_user }}</td>
+                <td>{{ u.nama_pegawai }}</td>
+                <td>
+                  <span class="badge bg-danger">
+                    {{ u.jumlah_hari_tidak_login }} Hari
+                  </span>
+                </td>
+                <td>{{ u.tgl_penonaktifan }}</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="4" class="text-center text-muted">
+                  Data tidak ditemukan
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+{% endblock %}

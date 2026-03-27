@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+{% block title %}Simulasi Rekening PLTS Atap{% endblock %}
+
+{% block content %}
+
+<!-- Bootstrap Datepicker -->
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css"/>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+
+<script>
+$(document).ready(function(){
+
+    $('#bulanPicker').datepicker({
+        format: "yyyymm",
+        startView: "months",
+        minViewMode: "months",
+        autoclose: true
+    });
+
+});
+</script>
+
+<style>
+.premium-month-wrapper {
+    position: relative;
+}
+
+.premium-input {
+    height: 48px;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+    padding-right: 45px;
+    cursor: pointer;
+    background: #fff;
+    transition: 0.3s;
+}
+
+.premium-input:focus {
+    border-color: #2a5298;
+    box-shadow: 0 0 0 0.2rem rgba(42,82,152,.15);
+}
+
+.calendar-icon {
+    position: absolute;
+    right: 15px;
+    top: 12px;
+    color: #2a5298;
+    cursor: pointer;
+}
+
+/* MODAL */
+.month-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.3);
+    backdrop-filter: blur(3px);
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.month-box {
+    background: #fff;
+    border-radius: 16px;
+    padding: 25px;
+    width: 360px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    animation: fadeIn 0.2s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {transform: translateY(-10px); opacity: 0;}
+    to {transform: translateY(0); opacity: 1;}
+}
+
+.month-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.month-header button {
+    background: #2a5298;
+    color: white;
+    border: none;
+    width: 35px;
+    height: 35px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.month-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.month-item {
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.month-item:hover {
+    background: #2a5298;
+    color: white;
+}
+</style>
+
+<section class="content pt-4">
+<div class="container-fluid">
+
+<div class="card shadow border-0 rounded-lg">
+
+    <!-- HEADER -->
+    <div class="card-header text-white"
+         style="background: linear-gradient(90deg,#1e3c72,#2a5298);">
+        <h5 class="mb-0 font-weight-bold">
+            <i class="fas fa-solar-panel mr-2"></i>
+            Simulasi Rekening PLTS Atap PD
+        </h5>
+        <small class="opacity-75">
+            Generate file simulasi berdasarkan IDPEL dan periode rekening
+        </small>
+    </div>
+
+    <div class="card-body p-4">
+
+        {% if error %}
+        <div class="alert alert-danger shadow-sm">
+            <i class="fas fa-exclamation-triangle mr-2"></i>
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <!-- FORM -->
+        <form method="POST">
+            <div class="row">
+
+                <div id="monthModal" class="month-modal">
+                    <div class="month-box">
+
+                        <div class="month-header">
+                            <button type="button" id="prevYear">&lt;</button>
+                            <span id="currentYear"></span>
+                            <button type="button" id="nextYear">&gt;</button>
+                        </div>
+
+                        <div class="month-grid" id="monthGrid"></div>
+
+                    </div>
+                </div>
+
+                <!-- PERIODE -->
+                <div class="col-md-3">
+                    <label class="font-weight-bold">THBLREK</label>
+
+                    <div class="premium-month-wrapper">
+                        <input type="text"
+                            id="bulanDisplay"
+                            class="form-control premium-input"
+                            placeholder="Pilih Bulan"
+                            readonly required>
+
+                        <input type="hidden" name="bulan" id="bulanValue">
+
+                        <div class="calendar-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IDPEL -->
+                <div class="col-md-6">
+                    <label class="font-weight-bold">IDPEL</label>
+                    <textarea name="idpel"
+                              class="form-control"
+                              rows="5"
+                              placeholder="Satu IDPEL per baris"
+                              required></textarea>
+                    <small class="text-muted">
+                        Bisa paste banyak IDPEL (Enter tiap baris)
+                    </small>
+                </div>
+
+                <!-- BUTTON -->
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit"
+                            class="btn btn-primary btn-lg btn-block shadow-sm">
+                        <i class="fas fa-play mr-2"></i>
+                        Proses Simulasi
+                    </button>
+                </div>
+
+            </div>
+        </form>
+
+        <!-- HASIL -->
+        {% if results %}
+        <hr class="my-4">
+
+        <div class="mb-3">
+            <h6 class="font-weight-bold text-success">
+                <i class="fas fa-check-circle mr-2"></i>
+                File Berhasil Dibuat
+            </h6>
+        </div>
+
+        <div class="list-group shadow-sm">
+            {% for file in results %}
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+
+                <div>
+                    <i class="fas fa-file-excel text-success mr-2"></i>
+                    <strong>{{ file }}</strong>
+                </div>
+
+                <a href="{{ url_for('simulasi_plts_pd.download_file', filename=file) }}"
+                   class="btn btn-success btn-sm">
+                    <i class="fas fa-download mr-1"></i>
+                    Download
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- NOT FOUND -->
+        {% if not_found %}
+        <div class="alert alert-warning mt-4 shadow-sm">
+            <i class="fas fa-exclamation-circle mr-2"></i>
+            <b>IDPEL Tidak Ditemukan:</b><br>
+            {{ not_found | join(', ') }}
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+    const modal = document.getElementById("monthModal");
+    const display = document.getElementById("bulanDisplay");
+    const hidden = document.getElementById("bulanValue");
+    const grid = document.getElementById("monthGrid");
+    const yearLabel = document.getElementById("currentYear");
+
+    let currentYear = new Date().getFullYear();
+
+    const months = [
+        "Januari","Februari","Maret",
+        "April","Mei","Juni",
+        "Juli","Agustus","September",
+        "Oktober","November","Desember"
+    ];
+
+    function renderMonths() {
+        grid.innerHTML = "";
+        yearLabel.textContent = currentYear;
+
+        months.forEach((month, index) => {
+            const div = document.createElement("div");
+            div.classList.add("month-item");
+            div.textContent = month;
+
+            div.addEventListener("click", function(){
+                const monthNumber = String(index+1).padStart(2,'0');
+                hidden.value = currentYear + monthNumber;
+                display.value = month + " " + currentYear;
+                modal.style.display = "none";
+            });
+
+            grid.appendChild(div);
+        });
+    }
+
+    display.addEventListener("click", () => {
+        modal.style.display = "flex";
+        renderMonths();
+    });
+
+    document.getElementById("prevYear").onclick = () => {
+        currentYear--;
+        renderMonths();
+    };
+
+    document.getElementById("nextYear").onclick = () => {
+        currentYear++;
+        renderMonths();
+    };
+
+    modal.addEventListener("click", function(e){
+        if(e.target === modal) modal.style.display = "none";
+    });
+
+});
+</script>
+</section>
+{% endblock %}

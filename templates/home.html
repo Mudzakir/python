@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Dashboard MDM{% endblock %}
+
+{% block content %}
+
+<style>
+/* ===============================
+   HOME DASHBOARD MODERN STYLE
+================================= */
+
+.home-wrapper {
+    padding: 25px 15px;
+}
+
+.home-box {
+    background: linear-gradient(135deg, #f8fbff, #ffffff);
+    border-radius: 20px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    border: 1px solid rgba(0,0,0,0.04);
+}
+
+/* watermark lebih soft */
+.home-box::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("/static/img/watermark.png") center/cover no-repeat;
+    opacity: 0.04;
+    z-index: 0;
+}
+
+.home-header {
+    position: relative;
+    z-index: 2;
+    margin-bottom: 25px;
+}
+
+.home-header h3 {
+    font-size: 30px;
+    font-weight: 900;
+    color: #111827;
+    margin-bottom: 5px;
+}
+
+.home-header p {
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 0;
+}
+
+/* card menu */
+.home-card {
+    background: rgba(255,255,255,0.88);
+    border-radius: 18px;
+    padding: 26px 18px;
+    border: 1px solid rgba(0,0,0,0.05);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+    transition: all 0.25s ease;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    backdrop-filter: blur(7px);
+}
+
+.home-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 18px 38px rgba(0,0,0,0.12);
+    border-color: rgba(59,130,246,0.35);
+}
+
+/* icon box */
+.icon-box {
+    width: 68px;
+    height: 68px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px auto;
+    font-size: 28px;
+    color: #fff;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.home-card h5 {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: #111827;
+}
+
+.home-card p {
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 18px;
+}
+
+/* tombol modern */
+.btn-modern {
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-weight: 700;
+    font-size: 14px;
+    border: none;
+    transition: all 0.25s ease;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.10);
+}
+
+.btn-modern:hover {
+    transform: scale(1.05);
+    opacity: 0.95;
+}
+</style>
+
+
+<section class="content">
+    <div class="container-fluid home-wrapper">
+
+        <div class="home-box">
+
+            <!-- HEADER -->
+            <div class="home-header">
+                <h3>
+                    <i class="fas fa-home mr-2 text-primary"></i>
+                    Home Dashboard
+                </h3>
+                <p>Selamat datang di <b>New MDM</b></p>
+            </div>
+
+            <!-- MENU CARD -->
+            <div class="row">
+
+                <!-- CEK NO METER -->
+                <div class="col-xl-3 col-lg-6 col-md-6 mb-4">
+                    <div class="home-card">
+                        <div class="icon-box" style="background: linear-gradient(135deg,#2563eb,#60a5fa);">
+                            <i class="fas fa-tachometer-alt"></i>
+                        </div>
+                        <h5>Cek No Meter</h5>
+                        <p>Konsolidasi & detail nomor meter</p>
+                        <a href="{{ url_for('ceknomet.index') }}"
+                           class="btn btn-primary btn-modern">
+                            Buka Menu
+                        </a>
+                    </div>
+                </div>
+
+                <!-- HISTORICAL -->
+                <div class="col-xl-3 col-lg-6 col-md-6 mb-4">
+                    <div class="home-card">
+                        <div class="icon-box" style="background: linear-gradient(135deg,#0ea5e9,#22c55e);">
+                            <i class="fas fa-history"></i>
+                        </div>
+                        <h5>Historical</h5>
+                        <p>Data histori prabayar & pascabayar</p>
+                        <a href="{{ url_for('historical.prepaid') }}"
+                           class="btn btn-info btn-modern">
+                            Lihat Data
+                        </a>
+                    </div>
+                </div>
+
+                <!-- FSO -->
+                <div class="col-xl-3 col-lg-6 col-md-6 mb-4">
+                    <div class="home-card">
+                        <div class="icon-box" style="background: linear-gradient(135deg,#f59e0b,#fb923c);">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                        <h5>FSO</h5>
+                        <p>Data teknik & otorisasi petugas</p>
+                        <a href="{{ url_for('fso.trans_data_teknik') }}"
+                           class="btn btn-warning btn-modern">
+                            Masuk FSO
+                        </a>
+                    </div>
+                </div>
+
+                <!-- CEK NIK -->
+                <div class="col-xl-3 col-lg-6 col-md-6 mb-4">
+                    <div class="home-card">
+                        <div class="icon-box" style="background: linear-gradient(135deg,#22c55e,#16a34a);">
+                            <i class="fas fa-id-card"></i>
+                        </div>
+                        <h5>Cek NIK</h5>
+                        <p>Validasi data kependudukan</p>
+                        <a href="{{ url_for('cek_nik.cek_nik') }}"
+                           class="btn btn-success btn-modern">
+                            Cek Sekarang
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

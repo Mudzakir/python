@@ -1,0 +1,1026 @@
+{% extends "base.html" %}
+{% block title %}Insert Stagging Oracle{% endblock %}
+
+{% block extra_css %}
+<style>
+:root {
+  --sync-bg: #f7f2e7;
+  --sync-bg-2: #efe7d7;
+  --sync-card: #fffdf8;
+  --sync-border: #d8c9ad;
+  --sync-title: #2f2619;
+  --sync-muted: #6a5a44;
+  --sync-primary: #005e7a;
+  --sync-primary-2: #1b8ea8;
+  --sync-danger: #b3362d;
+  --sync-success: #1f7c5d;
+  --sync-ink: #342a1d;
+  --sync-shadow: 0 14px 36px rgba(61, 47, 26, 0.16);
+  --sync-shadow-soft: 0 8px 20px rgba(61, 47, 26, 0.1);
+  --sync-font: "Plus Jakarta Sans", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sync-font-mono: "Consolas", "SFMono-Regular", Menlo, Monaco, monospace;
+}
+
+.sync-page {
+  font-family: var(--sync-font);
+  background:
+    linear-gradient(175deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 44%),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(160, 128, 78, 0.035) 0 8px,
+      rgba(160, 128, 78, 0.01) 8px 16px
+    ),
+    linear-gradient(165deg, var(--sync-bg), var(--sync-bg-2));
+  border: 1px solid var(--sync-border);
+  border-radius: 22px;
+  padding: 22px;
+  box-shadow: var(--sync-shadow-soft);
+  animation: pageIn .32s ease;
+  position: relative;
+  overflow: hidden;
+}
+.sync-page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 90% 4%, rgba(0, 94, 122, 0.09), rgba(0, 94, 122, 0) 30%),
+    radial-gradient(circle at 7% 85%, rgba(179, 54, 45, 0.08), rgba(179, 54, 45, 0) 28%);
+}
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.sync-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.sync-title {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.3px;
+  color: var(--sync-title);
+}
+
+.sync-subtitle {
+  margin: 8px 0 0;
+  color: var(--sync-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.sync-badge {
+  border: 1px dashed #af8d58;
+  background: #fff7e8;
+  color: #6d512b;
+  padding: 9px 14px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .2px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+.sync-grid {
+  display: grid;
+  grid-template-columns: 1.06fr 1fr;
+  gap: 20px;
+}
+
+.sync-panel {
+  background: var(--sync-card);
+  border: 1px solid var(--sync-border);
+  border-radius: 18px;
+  box-shadow: var(--sync-shadow-soft);
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+.sync-panel:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sync-shadow);
+}
+
+.sync-panel-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--sync-border);
+  background: linear-gradient(180deg, #fffaf0, #fbf2e3);
+  border-radius: 18px 18px 0 0;
+}
+
+.sync-panel-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.15px;
+  color: var(--sync-ink);
+}
+
+.sync-panel-body {
+  padding: 16px 18px 20px;
+}
+
+.sync-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b5a42;
+  letter-spacing: .2px;
+}
+
+.sync-input,
+.sync-select,
+.sync-textarea {
+  border: 1px solid #d1c1a2 !important;
+  border-radius: 12px !important;
+  background: #fffdfa !important;
+  color: #3d2f1e !important;
+  font-weight: 600 !important;
+  font-family: var(--sync-font) !important;
+  font-size: 15px !important;
+  letter-spacing: .1px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+.sync-input:focus,
+.sync-select:focus,
+.sync-textarea:focus {
+  background: #fff !important;
+  border-color: #2a93ac !important;
+  box-shadow: 0 0 0 4px rgba(27, 142, 168, 0.2) !important;
+}
+
+.sync-textarea {
+  min-height: 302px;
+  resize: vertical;
+  line-height: 1.6;
+  font-family: var(--sync-font-mono) !important;
+  font-size: 14px !important;
+}
+
+.sync-textarea.sync-key-values {
+  min-height: 110px;
+}
+
+.sync-actions {
+  margin-top: 14px;
+  display: grid;
+  gap: 11px;
+}
+
+#btnProcess,
+#btnReset {
+  border-radius: 12px !important;
+  border: none !important;
+  height: 45px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2px;
+  font-size: 14px;
+}
+
+#btnProcess {
+  background: linear-gradient(135deg, #14532d, #16a34a) !important;
+  color: #f5fff9 !important;
+  box-shadow: 0 8px 18px rgba(20, 83, 45, 0.3);
+  transition: transform .18s ease, box-shadow .2s ease, filter .2s ease, letter-spacing .2s ease;
+}
+#btnProcess:hover { transform: translateY(-2px); filter: brightness(1.04); letter-spacing: 1.05px; }
+#btnProcess:disabled { opacity: .9; cursor: not-allowed; }
+
+#btnReset {
+  background: linear-gradient(135deg, #6d28d9, #4c1d95) !important;
+  color: #f8f5ff !important;
+  box-shadow: 0 8px 18px rgba(76, 29, 149, 0.28);
+  transition: transform .18s ease, box-shadow .2s ease, filter .2s ease;
+}
+#btnReset:hover { transform: translateY(-2px); filter: brightness(1.03); }
+
+.sync-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.sync-metric {
+  border: 1px solid #d8c9ad;
+  border-radius: 13px;
+  padding: 9px 11px;
+  background: linear-gradient(180deg, #ffffff, #fff5e6);
+  box-shadow: 0 5px 14px rgba(72, 57, 32, 0.08);
+}
+
+.sync-metric-label {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0;
+  font-weight: 700;
+  color: #715d3f;
+}
+
+.sync-metric-value {
+  margin: 4px 0 0;
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -0.25px;
+  color: #3a2e1e;
+  line-height: 1;
+  transition: transform .22s ease, color .22s ease;
+}
+.sync-metric-value.bump {
+  transform: scale(1.08);
+}
+
+.sync-progress {
+  margin-bottom: 12px;
+}
+.sync-progress-track {
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #efe3ce;
+  border: 1px solid #d8c7a9;
+  box-shadow: inset 0 1px 2px rgba(92, 68, 31, 0.16);
+}
+.sync-progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #05617d, #16a7b8);
+  box-shadow: 0 0 12px rgba(22, 126, 147, 0.33);
+  transition: width .35s ease;
+}
+.sync-progress-fill.running {
+  background:
+    repeating-linear-gradient(
+      120deg,
+      rgba(255, 255, 255, 0.24) 0 12px,
+      rgba(255, 255, 255, 0.06) 12px 24px
+    ),
+    linear-gradient(90deg, #05617d, #16a7b8);
+  animation: progressShift .8s linear infinite;
+}
+@keyframes progressShift {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 28px 0, 0 0; }
+}
+.sync-progress-text {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6a5b43;
+  letter-spacing: 0;
+}
+
+.status-board {
+  max-height: 530px;
+  overflow-y: auto;
+  border: 1px solid #d8c9ad;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffffff, #fff7ea);
+  padding: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+.status-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #e1d4bc;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(4px);
+  animation: rowIn .2s ease forwards;
+  position: relative;
+  overflow: hidden;
+}
+@keyframes rowIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.status-line:nth-child(even) {
+  background: rgba(182, 152, 95, 0.08);
+}
+
+.status-line:hover {
+  background: rgba(27, 142, 168, 0.1);
+  border-color: rgba(27, 142, 168, 0.35);
+}
+.status-line::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.status-line[data-status="proses"]::before {
+  opacity: 1;
+  background: linear-gradient(
+    110deg,
+    rgba(27, 142, 168, 0) 0%,
+    rgba(27, 142, 168, 0.18) 40%,
+    rgba(27, 142, 168, 0) 72%
+  );
+  transform: translateX(-120%);
+  animation: rowScan 1s ease-in-out infinite;
+}
+@keyframes rowScan {
+  to { transform: translateX(120%); }
+}
+
+.status-name {
+  color: #4a3b28;
+  letter-spacing: 0;
+}
+
+.status-main {
+  min-width: 0;
+}
+
+.status-detail {
+  grid-column: 1 / -1;
+  color: #816b4b;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.status-mini-track {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 999px;
+  background: #eadcc6;
+  overflow: hidden;
+}
+
+.status-mini-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #05617d, #16a7b8);
+  transition: width .28s ease;
+}
+
+.status-value {
+  min-width: 74px;
+  text-align: center;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  transition: transform .18s ease, background-color .18s ease, color .18s ease;
+}
+.status-value.changed {
+  transform: scale(1.08);
+}
+
+.status-proses { color: #045772; background: rgba(22, 126, 147, 0.2); }
+.status-baru { color: #1f7c5d; background: rgba(31, 124, 93, 0.18); }
+.status-update { color: #87500e; background: rgba(196, 140, 57, 0.22); }
+.status-null { color: #6e614f; background: rgba(155, 136, 110, 0.2); }
+.status-error { color: #9c2c23; background: rgba(179, 54, 45, 0.18); }
+
+.status-line[data-status="error"] { border-color: rgba(179, 54, 45, 0.35); }
+.status-line[data-status="baru"] { border-color: rgba(31, 124, 93, 0.34); }
+.status-line[data-status="update"] { border-color: rgba(196, 140, 57, 0.34); }
+.status-line[data-status="proses"] { border-color: rgba(22, 126, 147, 0.36); }
+.status-line[data-status="error"] {
+  box-shadow: 0 0 0 0 rgba(179, 54, 45, 0.34);
+  animation: rowErrorPulse 1.1s ease-in-out infinite;
+}
+@keyframes rowErrorPulse {
+  0% { box-shadow: 0 0 0 0 rgba(179, 54, 45, 0.34); }
+  70% { box-shadow: 0 0 0 10px rgba(179, 54, 45, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(179, 54, 45, 0); }
+}
+
+.status-board::-webkit-scrollbar { width: 8px; }
+.status-board::-webkit-scrollbar-thumb {
+  background: linear-gradient(#c5a36e, #805d2d);
+  border-radius: 10px;
+}
+.status-line.flash {
+  animation: rowFlash .55s ease;
+}
+@keyframes rowFlash {
+  0% { box-shadow: 0 0 0 0 rgba(27, 142, 168, 0.3); }
+  100% { box-shadow: 0 0 0 12px rgba(27, 142, 168, 0); }
+}
+
+#btnProcess.btn-running {
+  position: relative;
+  overflow: hidden;
+}
+#btnProcess.btn-running::after {
+  content: "";
+  position: absolute;
+  left: -40%;
+  top: 0;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0));
+  animation: btnSweep 1.1s linear infinite;
+}
+@keyframes btnSweep {
+  to { left: 130%; }
+}
+
+.timeline-wrap {
+  margin-top: 11px;
+}
+.timeline-title {
+  margin: 0 0 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6e5a3c;
+  letter-spacing: .2px;
+}
+.timeline-board {
+  max-height: 120px;
+  overflow-y: auto;
+  border: 1px solid #d8c9ad;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #ffffff, #fff7eb);
+  padding: 8px 9px;
+}
+.timeline-item {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 8px;
+  align-items: start;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #4d3d2a;
+  padding: 5px 2px;
+  border-bottom: 1px dashed rgba(132, 106, 67, 0.28);
+  animation: rowIn .2s ease forwards;
+}
+.timeline-item:last-child {
+  border-bottom: none;
+}
+.timeline-time {
+  color: #816b4b;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.timeline-msg {
+  font-weight: 600;
+}
+.timeline-item.t-error .timeline-msg { color: #9c2c23; }
+.timeline-item.t-update .timeline-msg { color: #87500e; }
+.timeline-item.t-baru .timeline-msg { color: #1f7c5d; }
+.timeline-item.t-proses .timeline-msg { color: #045772; }
+.timeline-item.t-null .timeline-msg { color: #6e614f; }
+.timeline-board::-webkit-scrollbar { width: 7px; }
+.timeline-board::-webkit-scrollbar-thumb {
+  background: linear-gradient(#d8b47c, #8b6530);
+  border-radius: 9px;
+}
+
+@media (max-width: 992px) {
+  .sync-title {
+    font-size: 34px;
+  }
+  .sync-panel-title {
+    font-size: 20px;
+  }
+  .sync-grid {
+    grid-template-columns: 1fr;
+  }
+  .sync-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div id="alertContainer">
+    {% if error %}
+    <div class="alert alert-danger"><i class="fas fa-exclamation-triangle mr-1"></i>{{ error }}</div>
+    {% endif %}
+    {% if success %}
+    <div class="alert alert-success"><i class="fas fa-check-circle mr-1"></i>{{ success }}</div>
+    {% endif %}
+  </div>
+
+  <div class="sync-page">
+    <div class="sync-head">
+      <div>
+        <h2 class="sync-title"><i class="fas fa-database mr-2"></i>Insert Stagging Oracle</h2>
+        <p class="sync-subtitle">Real-time sync prod to staging by selected key</p>
+      </div>
+      <span class="sync-badge">Live Stream Mode</span>
+    </div>
+
+    <div class="sync-grid">
+      <section class="sync-panel">
+        <div class="sync-panel-head">
+          <h3 class="sync-panel-title">Parameter Sinkronisasi</h3>
+        </div>
+        <form method="post" id="insertForm" class="sync-panel-body">
+          <div class="form-row">
+            <div class="col-md-4 mb-2">
+              <label class="sync-label">Field</label>
+              <select id="key_field" name="key_field" class="form-control sync-select">
+                <option value="noagenda" {% if key_field == 'noagenda' %}selected{% endif %}>NOAGENDA</option>
+                <option value="idpel" {% if key_field == 'idpel' %}selected{% endif %}>IDPEL</option>
+              </select>
+            </div>
+            <div class="col-md-8 mb-2">
+              <label class="sync-label">Value</label>
+              <textarea id="key_value" name="key_value" class="form-control sync-textarea sync-key-values"
+                        placeholder="Satu value per baris" required>{{ key_value }}</textarea>
+            </div>
+          </div>
+
+          <div class="form-group mt-2 mb-0">
+            <label for="table_list" class="sync-label">Table List</label>
+            <textarea id="table_list" name="table_list" class="form-control sync-textarea"
+                      spellcheck="false">{{ table_list_text }}</textarea>
+          </div>
+
+          <div class="sync-actions">
+            <button class="btn" type="submit" id="btnProcess">Proses Insert</button>
+            <button class="btn" type="button" id="btnReset">Reset</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="sync-panel">
+        <div class="sync-panel-head">
+          <h3 class="sync-panel-title">Execution Monitor</h3>
+        </div>
+        <div class="sync-panel-body">
+          <div class="sync-metrics">
+            <div class="sync-metric">
+              <p class="sync-metric-label">Total</p>
+              <p class="sync-metric-value" id="metaTotal">0</p>
+            </div>
+            <div class="sync-metric">
+              <p class="sync-metric-label">Berhasil</p>
+              <p class="sync-metric-value" id="metaSuccess">0</p>
+            </div>
+            <div class="sync-metric">
+              <p class="sync-metric-label">Gagal</p>
+              <p class="sync-metric-value" id="metaError">0</p>
+            </div>
+          </div>
+          <div class="sync-progress">
+            <div class="sync-progress-track">
+              <div class="sync-progress-fill" id="progressFill"></div>
+            </div>
+            <div class="sync-progress-text" id="progressText">0/0 selesai</div>
+          </div>
+          <div class="status-board" id="statusBoard"></div>
+          <div class="timeline-wrap">
+            <p class="timeline-title">Event Timeline</p>
+            <div class="timeline-board" id="timelineBoard"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var form = document.getElementById("insertForm");
+  var btnProcess = document.getElementById("btnProcess");
+  var btnReset = document.getElementById("btnReset");
+  var alertContainer = document.getElementById("alertContainer");
+  var statusBoard = document.getElementById("statusBoard");
+  var keyField = document.getElementById("key_field");
+  var keyValue = document.getElementById("key_value");
+  var tableList = document.getElementById("table_list");
+  var metaTotal = document.getElementById("metaTotal");
+  var metaSuccess = document.getElementById("metaSuccess");
+  var metaError = document.getElementById("metaError");
+  var progressFill = document.getElementById("progressFill");
+  var progressText = document.getElementById("progressText");
+  var timelineBoard = document.getElementById("timelineBoard");
+  var tableListsByField = {{ table_lists | tojson }};
+  var defaultField = {{ key_field | tojson }};
+  var streamUrl = "{{ request.script_root }}/insert-stagging-oracle/process-stream";
+  var runActive = false;
+  var metricAnimState = { total: 0, success: 0, error: 0 };
+  var metricAnimFrame = null;
+
+  function normalizeTableName(table) {
+    return (table || "").trim().toLowerCase();
+  }
+
+  function parseTableList(rawText) {
+    return (rawText || "")
+      .split("\n")
+      .map(function (line) { return line.trim(); })
+      .filter(function (line) { return line.length > 0; });
+  }
+
+  function parseKeyValues(rawText) {
+    var seen = {};
+    return (rawText || "")
+      .split(/\r?\n/)
+      .flatMap(function (line) { return line.replace(/;/g, ",").split(","); })
+      .map(function (part) { return part.trim(); })
+      .filter(function (part) {
+        if (!part || seen[part]) return false;
+        seen[part] = true;
+        return true;
+      });
+  }
+
+  function showAlert(type, message) {
+    var icon = type === "success" ? "fa-check-circle" : "fa-exclamation-triangle";
+    alertContainer.innerHTML =
+      '<div class="alert alert-' + type + '">' +
+      '<i class="fas ' + icon + ' mr-1"></i>' + message +
+      '</div>';
+  }
+
+  function flashMetric(el) {
+    el.classList.add("bump");
+    setTimeout(function () { el.classList.remove("bump"); }, 170);
+  }
+
+  function getDefaultTablesForField(fieldName) {
+    var key = normalizeTableName(fieldName);
+    return (tableListsByField[key] || []).slice();
+  }
+
+  function syncPlaceholder() {
+    if (keyField.value === "idpel") {
+      keyValue.placeholder = "Masukkan IDPEL, satu per baris";
+    } else {
+      keyValue.placeholder = "Masukkan No. Agenda, satu per baris";
+    }
+  }
+
+  function buildEntries(tables, values) {
+    var entries = [];
+    values.forEach(function (value) {
+      tables.forEach(function (table) {
+        var key = normalizeTableName(value) + "::" + normalizeTableName(table);
+        entries.push({
+          rowKey: key,
+          label: value + " | " + table.toUpperCase(),
+          table: table,
+          keyValue: value
+        });
+      });
+    });
+    return entries;
+  }
+
+  function renderStatusRows(entries) {
+    statusBoard.innerHTML = "";
+    timelineBoard.innerHTML = "";
+    metricAnimState.total = entries.length;
+    metricAnimState.success = 0;
+    metricAnimState.error = 0;
+    metaTotal.textContent = String(entries.length);
+    metaSuccess.textContent = "0";
+    metaError.textContent = "0";
+    progressFill.style.width = "0%";
+    progressText.textContent = "0/" + String(entries.length) + " selesai";
+    entries.forEach(function (entry) {
+      var row = document.createElement("div");
+      row.className = "status-line";
+      row.style.animationDelay = (Math.min(statusBoard.childElementCount, 16) * 24) + "ms";
+      row.setAttribute("data-key", entry.rowKey);
+
+      var name = document.createElement("span");
+      name.className = "status-name";
+      name.textContent = entry.label;
+      var main = document.createElement("div");
+      main.className = "status-main";
+      main.appendChild(name);
+
+      var status = document.createElement("span");
+      status.className = "status-value status-null";
+      status.textContent = "null";
+      row.setAttribute("data-status", "null");
+
+      var detail = document.createElement("div");
+      detail.className = "status-detail";
+      detail.textContent = "Menunggu proses.";
+
+      var miniTrack = document.createElement("div");
+      miniTrack.className = "status-mini-track";
+      var miniFill = document.createElement("div");
+      miniFill.className = "status-mini-fill";
+      miniTrack.appendChild(miniFill);
+
+      row.appendChild(main);
+      row.appendChild(status);
+      row.appendChild(detail);
+      row.appendChild(miniTrack);
+      statusBoard.appendChild(row);
+    });
+  }
+
+  function animateMetricValue(element, from, to) {
+    var start = performance.now();
+    var duration = 260;
+    function tick(ts) {
+      var p = Math.min((ts - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      element.textContent = String(Math.round(from + (to - from) * eased));
+      if (p < 1) {
+        metricAnimFrame = requestAnimationFrame(tick);
+      }
+    }
+    metricAnimFrame = requestAnimationFrame(tick);
+  }
+
+  function setMetricAnimated(key, nextValue) {
+    var prevValue = metricAnimState[key] || 0;
+    if (prevValue === nextValue) return;
+    metricAnimState[key] = nextValue;
+    if (key === "total") {
+      animateMetricValue(metaTotal, prevValue, nextValue);
+      flashMetric(metaTotal);
+      return;
+    }
+    if (key === "success") {
+      animateMetricValue(metaSuccess, prevValue, nextValue);
+      flashMetric(metaSuccess);
+      return;
+    }
+    if (key === "error") {
+      animateMetricValue(metaError, prevValue, nextValue);
+      flashMetric(metaError);
+    }
+  }
+
+  function addTimelineEvent(type, message) {
+    var time = new Date();
+    var hh = String(time.getHours()).padStart(2, "0");
+    var mm = String(time.getMinutes()).padStart(2, "0");
+    var ss = String(time.getSeconds()).padStart(2, "0");
+    var item = document.createElement("div");
+    item.className = "timeline-item t-" + (type || "null");
+
+    var t = document.createElement("span");
+    t.className = "timeline-time";
+    t.textContent = hh + ":" + mm + ":" + ss;
+
+    var msg = document.createElement("span");
+    msg.className = "timeline-msg";
+    msg.textContent = message || "-";
+
+    item.appendChild(t);
+    item.appendChild(msg);
+    timelineBoard.appendChild(item);
+    while (timelineBoard.children.length > 80) {
+      timelineBoard.removeChild(timelineBoard.firstChild);
+    }
+    timelineBoard.scrollTop = timelineBoard.scrollHeight;
+  }
+
+  function setRunState(active) {
+    runActive = active;
+    if (active) {
+      progressFill.classList.add("running");
+      btnProcess.classList.add("btn-running");
+      btnProcess.innerText = "Processing...";
+    } else {
+      progressFill.classList.remove("running");
+      btnProcess.classList.remove("btn-running");
+      btnProcess.innerText = "Proses Insert";
+    }
+  }
+
+  function updateMetaCounts() {
+    var rows = statusBoard.querySelectorAll(".status-line");
+    var ok = 0;
+    var err = 0;
+    rows.forEach(function (row) {
+      var s = row.getAttribute("data-status");
+      if (s === "baru" || s === "null" || s === "update") ok += 1;
+      if (s === "error") err += 1;
+    });
+    var done = ok + err;
+    var total = rows.length;
+    var pct = total ? Math.round((done / total) * 100) : 0;
+    setMetricAnimated("success", ok);
+    setMetricAnimated("error", err);
+    progressFill.style.width = pct + "%";
+    progressText.textContent = done + "/" + total + " selesai";
+  }
+
+  function updateStatusRow(keyValueText, table, statusText, statusMessage) {
+    var key = normalizeTableName(keyValueText) + "::" + normalizeTableName(table);
+    var row = statusBoard.querySelector('[data-key="' + key + '"]');
+    if (!row) return;
+
+    var status = row.querySelector(".status-value");
+    var detail = row.querySelector(".status-detail");
+    status.className = "status-value";
+
+    if (statusText === "baru") status.classList.add("status-baru");
+    else if (statusText === "update") status.classList.add("status-update");
+    else if (statusText === "error") status.classList.add("status-error");
+    else if (statusText === "proses") status.classList.add("status-proses");
+    else status.classList.add("status-null");
+
+    status.textContent = statusText;
+    status.classList.add("changed");
+    setTimeout(function () { status.classList.remove("changed"); }, 180);
+    status.title = statusMessage || "";
+    detail.textContent = statusMessage || "Menunggu proses.";
+    row.title = statusMessage || "";
+    row.setAttribute("data-status", statusText);
+    row.classList.add("flash");
+    setTimeout(function () { row.classList.remove("flash"); }, 520);
+    updateMetaCounts();
+    row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    var info = keyValueText + " | " + table.toUpperCase() + " -> " + statusText + (statusMessage ? " | " + statusMessage : "");
+    addTimelineEvent(statusText, info);
+    return row;
+  }
+
+  function updateRowProgress(keyValueText, table, inserted, target, message) {
+    var key = normalizeTableName(keyValueText) + "::" + normalizeTableName(table);
+    var row = statusBoard.querySelector('[data-key="' + key + '"]');
+    if (!row) return;
+    var fill = row.querySelector(".status-mini-fill");
+    var detail = row.querySelector(".status-detail");
+    var pct = target ? Math.max(3, Math.min(100, Math.round((inserted / target) * 100))) : 0;
+    fill.style.width = pct + "%";
+    detail.textContent = message || (inserted + "/" + target + " baris");
+  }
+
+  async function runStreamProcess() {
+    var tables = parseTableList(tableList.value);
+    var values = parseKeyValues(keyValue.value);
+    if (tables.length === 0) {
+      tables = getDefaultTablesForField(keyField.value);
+      tableList.value = tables.join("\n");
+    }
+    if (values.length === 0) {
+      throw new Error("Value wajib diisi minimal 1 baris.");
+    }
+    renderStatusRows(buildEntries(tables, values));
+
+    var payload = new FormData(form);
+    var response = await fetch(streamUrl, {
+      method: "POST",
+      body: payload
+    });
+
+    if (!response.ok || !response.body) {
+      throw new Error("Gagal membuka stream proses.");
+    }
+
+    var reader = response.body.getReader();
+    var decoder = new TextDecoder();
+    var buffer = "";
+
+    while (true) {
+      var chunk = await reader.read();
+      if (chunk.done) break;
+
+      buffer += decoder.decode(chunk.value, { stream: true });
+      var lines = buffer.split("\n");
+      buffer = lines.pop();
+
+      lines.forEach(function (line) {
+        var text = line.trim();
+        if (!text) return;
+        var data;
+        try {
+          data = JSON.parse(text);
+        } catch (e) {
+          return;
+        }
+
+        if (data.type === "init") {
+          if (Array.isArray(data.tables) && data.tables.length > 0 && Array.isArray(data.key_values) && data.key_values.length > 0) {
+            var initEntries = buildEntries(data.tables, data.key_values);
+            renderStatusRows(initEntries);
+            setMetricAnimated("total", initEntries.length);
+          }
+          addTimelineEvent("proses", "Stream dimulai: " + (data.key_field || "-") + " = " + (data.key_value || "-"));
+        } else if (data.type === "table_start") {
+          updateStatusRow(data.key_value || "-", data.table, "proses", data.message || "Sedang diproses");
+          updateRowProgress(data.key_value || "-", data.table, 0, 0, data.message || "Sedang diproses");
+        } else if (data.type === "stage") {
+          updateStatusRow(data.key_value || "-", data.table, data.status || "proses", data.message || "");
+          if (data.stage === "fetch" && typeof data.fetched_prod === "number") {
+            updateRowProgress(data.key_value || "-", data.table, 0, data.fetched_prod, data.message || "");
+          }
+        } else if (data.type === "insert_progress") {
+          updateStatusRow(data.key_value || "-", data.table, data.status || "proses", data.message || "");
+          updateRowProgress(
+            data.key_value || "-",
+            data.table,
+            data.inserted_so_far || 0,
+            data.insert_target || 0,
+            data.message || ""
+          );
+        } else if (data.type === "progress") {
+          updateStatusRow(data.key_value || "-", data.table, data.status || "null", data.message || "");
+          if (typeof data.inserted_staging === "number") {
+            updateRowProgress(
+              data.key_value || "-",
+              data.table,
+              data.inserted_staging || 0,
+              data.inserted_staging || 0,
+              data.message || ("Insert selesai: " + (data.inserted_staging || 0) + " baris.")
+            );
+          }
+        } else if (data.type === "done") {
+          showAlert("success", data.message || "Proses selesai.");
+          addTimelineEvent("baru", data.message || "Proses selesai.");
+          setRunState(false);
+        } else if (data.type === "error") {
+          showAlert("danger", data.message || "Terjadi kesalahan.");
+          addTimelineEvent("error", data.message || "Terjadi kesalahan.");
+          setRunState(false);
+        }
+      });
+    }
+
+    var trailing = buffer.trim();
+    if (trailing) {
+      try {
+        var trailingData = JSON.parse(trailing);
+        if (trailingData.type === "done") {
+          showAlert("success", trailingData.message || "Proses selesai.");
+          addTimelineEvent("baru", trailingData.message || "Proses selesai.");
+          setRunState(false);
+        } else if (trailingData.type === "error") {
+          showAlert("danger", trailingData.message || "Terjadi kesalahan.");
+          addTimelineEvent("error", trailingData.message || "Terjadi kesalahan.");
+          setRunState(false);
+        }
+      } catch (e) {
+        // Abaikan potongan stream yang bukan JSON lengkap.
+      }
+    }
+  }
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    alertContainer.innerHTML = "";
+    btnProcess.disabled = true;
+    setRunState(true);
+    addTimelineEvent("proses", "Menjalankan proses insert...");
+
+    try {
+      await runStreamProcess();
+    } catch (err) {
+      showAlert("danger", err.message || "Terjadi kesalahan saat proses insert.");
+      addTimelineEvent("error", err.message || "Terjadi kesalahan saat proses insert.");
+      setRunState(false);
+    } finally {
+      btnProcess.disabled = false;
+      if (runActive) {
+        setRunState(false);
+      }
+    }
+  });
+
+  btnReset.addEventListener("click", function () {
+    keyField.value = defaultField || "noagenda";
+    keyValue.value = "";
+    tableList.value = getDefaultTablesForField(keyField.value).join("\n");
+    alertContainer.innerHTML = "";
+    syncPlaceholder();
+    renderStatusRows([]);
+    setRunState(false);
+    addTimelineEvent("null", "Form direset.");
+  });
+
+  keyField.addEventListener("change", function () {
+    tableList.value = getDefaultTablesForField(keyField.value).join("\n");
+    syncPlaceholder();
+    renderStatusRows(buildEntries(parseTableList(tableList.value), parseKeyValues(keyValue.value)));
+    addTimelineEvent("null", "Field diganti ke " + keyField.value.toUpperCase() + ".");
+  });
+
+  keyValue.addEventListener("input", function () {
+    renderStatusRows(buildEntries(parseTableList(tableList.value), parseKeyValues(keyValue.value)));
+  });
+
+  syncPlaceholder();
+  renderStatusRows(buildEntries(parseTableList(tableList.value), parseKeyValues(keyValue.value)));
+});
+</script>
+{% endblock %}
+

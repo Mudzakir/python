@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Historical Prepaid{% endblock %}
+
+{% block content %}
+<!-- ================= HEADER ================= -->
+<section class="content-header pb-0">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0 font-weight-semibold">
+                    <i class="fas fa-history text-primary mr-1"></i>
+                    Historical Prepaid
+                </h5>
+                <small class="text-muted">Riwayat Transaksi Token Prabayar</small>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= CONTENT ================= -->
+<section class="content">
+<div class="container-fluid">
+
+    <!-- ================= SEARCH CARD ================= -->
+    <div class="card card-outline card-primary mt-3">
+        <div class="card-body">
+            <form method="POST">
+                <div class="row align-items-end">
+                    <div class="col-md-4">
+                        <label class="mb-1">IDPEL</label>
+                        <input type="text"
+                               name="idpel"
+                               class="form-control"
+                               placeholder="Contoh: 1234567890"
+                               autocomplete="off"
+                               required>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-primary btn-block mt-2">
+                            <i class="fas fa-search mr-1"></i> Cari
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= INFO AWAL ================= -->
+    {% if data is none %}
+    <div class="alert alert-info mt-3">
+        <i class="fas fa-info-circle mr-1"></i>
+        Masukkan <strong>IDPEL</strong> untuk melihat riwayat transaksi prabayar.
+    </div>
+    {% endif %}
+
+    {% if data is not none and not data %}
+    <div class="alert alert-warning mt-3">
+        <i class="fas fa-exclamation-triangle mr-1"></i>
+        Data tidak ditemukan untuk IDPEL tersebut.
+    </div>
+    {% endif %}
+
+    <!-- ================= HASIL ================= -->
+    {% if data %}
+    <div class="card card-outline card-success mt-3">
+
+      <div class="card-header border-0 pb-0">
+        <div class="d-flex justify-content-between align-items-center">
+
+          <!-- JUDUL -->
+          <h6 class="mb-0 font-weight-semibold">
+            <i class="fas fa-table mr-1 text-success"></i>
+            Hasil Pencarian
+          </h6>
+
+          <!-- EXPORT -->
+          <form method="POST"
+                action="{{ url_for('historical.export_prepaid') }}">
+            <input type="hidden" name="idpel" value="{{ data[0].IDPEL }}">
+            <button class="btn btn-success btn-sm shadow-sm">
+              <i class="fas fa-file-excel mr-1"></i>
+              Export
+            </button>
+          </form>
+
+        </div>
+      </div>
+
+        <div class="card-body p-0">
+          <div class="table-responsive" style="max-height:520px;">
+            <table class="table table-bordered table-hover table-sm mb-0 align-middle">
+              <thead class="table-light text-uppercase text-center sticky-top">
+                <tr>
+                  <th class="text-nowrap">BLTH</th>
+                  <th class="text-nowrap">IDPEL</th>
+                  <th class="text-nowrap">KD Pemda</th>
+                  <th class="text-nowrap">KD PP</th>
+                  <th class="text-nowrap">Nomor Meter</th>
+                  <th class="text-nowrap">Tarip</th>
+                  <th class="text-nowrap">KD Tarif</th>
+                  <th class="text-nowrap">Daya</th>
+                  <th class="text-nowrap">KD Daya</th>
+                  <th class="text-nowrap">PemkWh</th>
+                  <th class="text-nowrap">RPPTL</th>
+                  <th class="text-nowrap">RPPPN</th>
+                  <th class="text-nowrap">RPBPJU</th>
+                  <th class="text-nowrap">RPMAT</th>
+                  <th class="text-nowrap">RP Angsuran</th>
+                  <th class="text-nowrap">RPTAG</th>
+                  <th class="text-nowrap">Tgl Bayar</th>
+                  <th class="text-nowrap">Jam Bayar</th>
+                  <th class="text-nowrap">Token</th>
+                  <th class="text-nowrap">Bank</th>
+                  <th class="text-nowrap">Bulan Buku</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in data %}
+                <tr>
+                  <td class="text-center"><span class="badge badge-info">{{ r.BLTH }}</span></td>
+                  <td class="font-weight-semibold text-nowrap">{{ r.IDPEL }}</td>
+                  <td class="text-nowrap">{{ r.KDPEMDA }}</td>
+                  <td class="text-nowrap">{{ r.KDPP }}</td>
+                  <td class="text-nowrap">{{ r.NOMOR_METER_KWH }}</td>
+                  <td class="text-nowrap">{{ r.TARIP }}</td>
+                  <td class="text-nowrap">{{ r.KDTARIF }}</td>
+                  <td class="text-right text-nowrap">{{ r.DAYA }}</td>
+                  <td class="text-nowrap">{{ r.KDAYA }}</td>
+                  <td class="text-right text-nowrap">{{ r.PEMKWH }}</td>
+                  <td class="text-right">{{ "{:,.0f}".format(r.RPPTL|float) }}</td>
+                  <td class="text-right">{{ "{:,.0f}".format(r.RPPPN|float) }}</td>
+                  <td class="text-right">{{ "{:,.0f}".format(r.RPBPJU|float) }}</td>
+                  <td class="text-right">{{ "{:,.0f}".format(r.RPMAT|float) }}</td>
+                  <td class="text-right">{{ "{:,.0f}".format(r.RP_ANGSURAN|float) }}</td>
+                  <td class="text-right font-weight-bold">{{ "{:,.0f}".format(r.RPTAG|float) }}</td>
+                  <td class="text-nowrap">{{ r.TGLBAYAR }}</td>
+                  <td class="text-nowrap">{{ r.JAMBAYAR }}</td>
+                  <td class="text-nowrap"><code class="text-warning">{{ r.TOKEN }}</code></td>
+                  <td class="text-nowrap">{{ r.KDBANK }}</td>
+                  <td class="text-center"><span class="badge badge-secondary">{{ r.BULANBUKU }}</span></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+</section>
+{% endblock %}

@@ -1,0 +1,664 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Simulasi Rekening{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/style.css" rel="stylesheet">
+<style>
+.sim-wrap {
+  padding-top: 28px;
+  padding-bottom: 18px;
+}
+
+.sim-shell {
+  max-width: 1400px;
+}
+
+.sim-head {
+  margin-top: 6px;
+  margin-bottom: 26px;
+}
+
+.sim-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.sim-subtitle {
+  margin: 4px 0 0;
+  font-size: .9rem;
+  color: #64748b;
+}
+
+.sim-card {
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  margin-top: 4px;
+}
+
+.sim-card .card-header {
+  background: linear-gradient(125deg, #0f4db8, #1a6de5 55%, #2f8dff);
+  color: #fff;
+  border: 0;
+  padding: 14px 20px;
+}
+
+.sim-card .card-body {
+  background: linear-gradient(180deg, #fbfdff, #f5f8fe);
+}
+
+.sim-form-box {
+  border: 1px solid #dbe5f4;
+  border-radius: 14px;
+  padding: 18px;
+  background: linear-gradient(180deg, #ffffff, #f9fbff);
+}
+
+.sim-side-card {
+  border: 1px solid #d9e4f5;
+  border-radius: 14px;
+  padding: 16px;
+  background: #f8fbff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+}
+
+.sim-side-title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  color: #1f355c;
+}
+
+.sim-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #dee7f5;
+  margin-bottom: 8px;
+}
+
+.sim-stat-label {
+  font-size: 12px;
+  color: #5f6f8a;
+  font-weight: 700;
+}
+
+.sim-stat-value {
+  font-size: 13px;
+  color: #0f172a;
+  font-weight: 800;
+}
+
+.sim-tip {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.45;
+}
+
+.sim-form-box label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  color: #445068;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+#bulan_display {
+  background: #fff !important;
+}
+
+.input-group-text.sim-cal {
+  background: #1a6de5;
+  color: #fff;
+  border: 0;
+}
+
+.sim-help {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 6px;
+}
+
+.sim-jenis-wrap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 8px;
+}
+
+.sim-jenis {
+  position: relative;
+  display: flex;
+  margin: 0;
+}
+
+.sim-jenis input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sim-jenis span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 11px;
+  border: 1px solid #cfdaec;
+  background: #f8fbff;
+  color: #1f355c;
+  font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: .2px;
+  transition: all .18s ease;
+}
+
+.sim-jenis span:hover {
+  border-color: #98b6e8;
+  background: #eef4ff;
+}
+
+.sim-jenis input:checked + span {
+  border-color: #1a6de5;
+  background: linear-gradient(135deg, #1a6de5, #2f8dff);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(26, 109, 229, 0.24);
+}
+
+textarea[name="idpel"] {
+  min-height: 170px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.45;
+  border: 1px solid #d4deee;
+  border-radius: 12px;
+  background: #fcfdff;
+}
+
+.sim-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+  gap: 10px;
+}
+
+.sim-btn {
+  min-width: 185px;
+  border-radius: 11px;
+  font-weight: 700;
+  box-shadow: 0 8px 18px rgba(30, 64, 175, 0.16);
+}
+
+.sim-btn-secondary {
+  min-width: 120px;
+  box-shadow: none;
+}
+
+.sim-results-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #d8e3f3;
+}
+
+.sim-results-title {
+  margin: 0;
+  font-size: .95rem;
+  font-weight: 700;
+  color: #273249;
+}
+
+.sim-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f5f33;
+  background: #e7f7ed;
+}
+
+.sim-results-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sim-table-wrap {
+  border: 1px solid #dde5f2;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.5);
+}
+
+.sim-table thead th {
+  background: #f1f5fd !important;
+  color: #18315f !important;
+  letter-spacing: .45px;
+  font-size: 12px;
+}
+
+.sim-table td {
+  vertical-align: middle;
+  font-size: 13px;
+}
+
+.sim-table tbody tr:nth-child(odd) td {
+  background: #fbfdff;
+}
+
+.sim-table tbody tr:hover td {
+  background: #eef4ff !important;
+}
+
+.sim-alert {
+  border-radius: 12px;
+  border: 1px solid #ffecb0;
+  background: #fff8df;
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.12);
+}
+
+.sim-alert ul {
+  padding-left: 18px;
+}
+
+.sim-alert li {
+  margin-bottom: 2px;
+}
+
+@media (max-width: 768px) {
+  .sim-actions {
+    justify-content: stretch;
+    gap: 8px;
+    flex-direction: column;
+  }
+
+  .sim-btn {
+    width: 100%;
+  }
+
+  .sim-jenis-wrap {
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+  }
+
+  .sim-results-head {
+    align-items: flex-start;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="content sim-wrap">
+  <div class="container-fluid sim-shell">
+    <div class="sim-head">
+      <h1 class="sim-title">
+        <i class="fas fa-calculator text-primary mr-1"></i>
+        Simulasi Rekening
+      </h1>
+      <p class="sim-subtitle">Input periode THBLREK dan daftar IDPEL untuk generate file simulasi.</p>
+    </div>
+
+    <div class="card sim-card">
+      <div class="card-header">
+        <h3 class="card-title mb-0">
+          <i class="fas fa-file-excel mr-2"></i>
+          Permohonan Simulasi
+        </h3>
+      </div>
+
+      <div class="card-body">
+        <div class="row">
+          <div class="col-xl-8">
+            <div class="sim-form-box">
+              <form method="POST" id="formSimulasi">
+                <div class="row">
+                  <div class="form-group col-md-6">
+                <label>
+                  <i class="fas fa-calendar-alt text-warning mr-1"></i>
+                  THBLREK
+                </label>
+
+                <div class="input-group">
+                  <input type="text"
+                         id="bulan_display"
+                         class="form-control"
+                         placeholder="Pilih Bulan"
+                         readonly>
+                  <div class="input-group-append">
+                    <span class="input-group-text sim-cal">
+                      <i class="fas fa-calendar"></i>
+                    </span>
+                  </div>
+                </div>
+
+                <input type="hidden" name="bulan" id="bulan" value="{{ request.form.get('bulan', '') }}">
+                <div class="sim-help">Format otomatis <b>YYYYMM</b> (partition THBLREK).</div>
+              </div>
+
+              <div class="form-group col-md-12 mt-2 mb-2">
+                <label class="d-block">Jenis Simulasi</label>
+                <div class="sim-jenis-wrap">
+                <label class="sim-jenis">
+                  <input type="radio" name="jenis" value="reguler" {% if (selected_jenis or 'reguler') == 'reguler' %}checked{% endif %}>
+                  <span>Reguler</span>
+                </label>
+                <label class="sim-jenis">
+                  <input type="radio" name="jenis" value="mutasi" {% if selected_jenis == 'mutasi' %}checked{% endif %}>
+                  <span>Mutasi</span>
+                </label>
+                <label class="sim-jenis">
+                  <input type="radio" name="jenis" value="csms" {% if selected_jenis == 'csms' %}checked{% endif %}>
+                  <span>CSMS</span>
+                </label>
+                <label class="sim-jenis">
+                  <input type="radio" name="jenis" value="plts_rm" {% if selected_jenis == 'plts_rm' %}checked{% endif %}>
+                  <span>PLTS RM</span>
+                </label>
+                <label class="sim-jenis">
+                  <input type="radio" name="jenis" value="plts_gamet" {% if selected_jenis == 'plts_gamet' %}checked{% endif %}>
+                  <span>PLTS GAMET</span>
+                </label>
+                <label class="sim-jenis">
+                  <input type="radio" name="jenis" value="plts_reg" {% if selected_jenis == 'plts_reg' %}checked{% endif %}>
+                  <span>PLTS REG</span>
+                </label>
+                <label class="sim-jenis">
+                  <input type="radio" name="jenis" value="plts_pd" {% if selected_jenis == 'plts_pd' %}checked{% endif %}>
+                  <span>PLTS PD</span>
+                </label>
+                <label class="sim-jenis">
+                  <input type="radio" name="jenis" value="plts_ev" {% if selected_jenis == 'plts_ev' %}checked{% endif %}>
+                  <span>PLTS EV</span>
+                </label>
+                <label class="sim-jenis">
+                  <input type="radio" name="jenis" value="postgre_rm" {% if selected_jenis == 'postgre_rm' %}checked{% endif %}>
+                  <span>Postgre RM</span>
+                </label>
+                <label class="sim-jenis">
+                  <input type="radio" name="jenis" value="postgre_csms" {% if selected_jenis == 'postgre_csms' %}checked{% endif %}>
+                  <span>Postgre CSMS</span>
+                </label>
+                </div>
+                <div class="sim-help">Pilih jenis simulasi sesuai template output yang dibutuhkan.</div>
+              </div>
+
+              <div class="form-group col-md-12 mb-0">
+                <label>IDPEL</label>
+                <textarea id="idpel"
+                          name="idpel"
+                          class="form-control"
+                          rows="6"
+                          placeholder="Satu IDPEL per baris, format 12 digit angka"
+                          required>{{ request.form.get('idpel', '') }}</textarea>
+                <div class="sim-help">Contoh: 123456789012</div>
+              </div>
+                </div>
+
+                <div class="sim-actions">
+                  <button class="btn btn-outline-secondary sim-btn sim-btn-secondary" type="reset" id="btnResetSim">
+                    <i class="fas fa-eraser mr-1"></i> Reset
+                  </button>
+                  <button class="btn btn-primary sim-btn" type="submit">
+                    <i class="fas fa-search mr-1"></i> Proses Simulasi
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-xl-4 mt-3 mt-xl-0">
+            <div class="sim-side-card">
+              <h4 class="sim-side-title"><i class="fas fa-layer-group mr-1 text-primary"></i> Ringkasan</h4>
+              <div class="sim-stat">
+                <span class="sim-stat-label">Jenis Aktif</span>
+                <span class="sim-stat-value" id="simJenisAktif">{{ (selected_jenis or 'reguler')|upper }}</span>
+              </div>
+              <div class="sim-stat">
+                <span class="sim-stat-label">Jumlah IDPEL</span>
+                <span class="sim-stat-value" id="simJumlahIdpel">0</span>
+              </div>
+              <div class="sim-stat">
+                <span class="sim-stat-label">File Terbuat</span>
+                <span class="sim-stat-value">{{ results|length if results else 0 }}</span>
+              </div>
+              <div class="sim-tip">
+                Gunakan satu IDPEL per baris agar proses validasi lebih cepat dan hasil file lebih mudah ditelusuri.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {% if results %}
+        <hr>
+        <div class="sim-results-head">
+          <h4 class="sim-results-title">Hasil File Simulasi</h4>
+          <div class="sim-results-actions">
+            <span class="sim-badge">{{ results|length }} file</span>
+            <form method="POST" action="{{ url_for('download_all_simulasi') }}" class="mb-0">
+              {% for r in results %}
+              <input type="hidden" name="files" value="{{ r }}">
+              {% endfor %}
+              <button type="submit" class="btn btn-outline-primary btn-sm rounded-pill">
+                <i class="fas fa-file-archive mr-1"></i> Download Semua (.zip)
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="table-responsive sim-table-wrap">
+          <table class="table table-hover align-middle sim-table mb-0">
+            <thead class="text-uppercase">
+              <tr>
+                <th style="width:70px">No</th>
+                <th>Nama File</th>
+                <th class="text-center" style="width:110px">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in results %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ r }}</td>
+                <td class="text-center">
+                  <a href="{{ url_for(download_endpoint or 'download', filename=r) }}" class="btn btn-success btn-sm rounded-pill">
+                    <i class="fas fa-download mr-1"></i> Unduh
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+
+        {% if not_found %}
+        <div class="alert alert-warning sim-alert mt-3 mb-0">
+          <strong>IDPEL Tidak Ditemukan:</strong>
+          <ul class="mb-0 mt-1">
+            {% for i in not_found %}
+            <li>{{ i }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/id.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+flatpickr("#bulan_display", {
+    locale: "id",
+    plugins: [new monthSelectPlugin({
+        shorthand: false,
+        dateFormat: "Ym",
+        altFormat: "F Y"
+    })],
+    onChange: function(_, dateStr) {
+        document.getElementById("bulan").value = dateStr;
+    }
+});
+
+document.addEventListener("DOMContentLoaded", function() {
+    const bulanHidden = document.getElementById("bulan");
+    const bulanDisplay = document.getElementById("bulan_display");
+    const txtIdpel = document.getElementById("idpel");
+    const lblJumlah = document.getElementById("simJumlahIdpel");
+    const lblJenis = document.getElementById("simJenisAktif");
+    const resetBtn = document.getElementById("btnResetSim");
+
+    const raw = (bulanHidden.value || "").trim();
+    if (/^\d{6}$/.test(raw)) {
+        bulanDisplay.value = raw.slice(0, 4) + "-" + raw.slice(4);
+    }
+
+    const updateJumlah = () => {
+        if (!txtIdpel || !lblJumlah) return;
+        const total = txtIdpel.value
+            .split(/\n+/)
+            .map(v => v.trim())
+            .filter(v => v).length;
+        lblJumlah.textContent = total;
+    };
+
+    const updateJenis = () => {
+        if (!lblJenis) return;
+        const selected = document.querySelector('input[name="jenis"]:checked');
+        lblJenis.textContent = selected ? selected.value.toUpperCase().replaceAll("_", " ") : "-";
+    };
+
+    updateJumlah();
+    updateJenis();
+
+    if (txtIdpel) {
+        txtIdpel.addEventListener("input", updateJumlah);
+    }
+
+    document.querySelectorAll('input[name="jenis"]').forEach(el => {
+        el.addEventListener("change", updateJenis);
+    });
+
+    if (resetBtn) {
+        resetBtn.addEventListener("click", function() {
+            setTimeout(function() {
+                updateJumlah();
+                updateJenis();
+            }, 0);
+        });
+    }
+});
+</script>
+
+<script>
+const formSimulasi = document.getElementById("formSimulasi");
+if (formSimulasi) {
+    formSimulasi.addEventListener("submit", function(e) {
+        const bulan = document.getElementById("bulan").value.trim();
+        const raw = document.querySelector('textarea[name="idpel"]').value.trim();
+        const list = raw.split(/\n+/).map(i => i.trim()).filter(i => i);
+        const invalid = list.filter(i => !/^\d{12}$/.test(i));
+
+        const popup = (icon, title, text) => {
+            Swal.fire({
+                toast: true,
+                position: "top-end",
+                icon: icon,
+                title: title,
+                text: text,
+                showConfirmButton: false,
+                timer: 2800,
+                timerProgressBar: true
+            });
+        };
+
+        if (!bulan) {
+            e.preventDefault();
+            popup("warning", "THBLREK belum dipilih", "Silakan pilih periode terlebih dahulu");
+            return;
+        }
+
+        if (!list.length) {
+            e.preventDefault();
+            popup("warning", "IDPEL kosong", "Masukkan minimal 1 IDPEL");
+            return;
+        }
+
+        if (invalid.length) {
+            e.preventDefault();
+            popup("error", "IDPEL tidak valid", `${invalid.length} IDPEL harus 12 digit angka`);
+            return;
+        }
+    });
+}
+</script>
+
+{% if show_popup %}
+<div
+    id="simPopupData"
+    data-results-count="{{ results|length if results else 0 }}"
+    data-not-found-count="{{ not_found|length if not_found else 0 }}"
+    hidden
+></div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const popupData = document.getElementById("simPopupData");
+    const resultsCount = parseInt((popupData && popupData.dataset.resultsCount) || "0", 10);
+    const notFoundCount = parseInt((popupData && popupData.dataset.notFoundCount) || "0", 10);
+
+    if (resultsCount > 0 && notFoundCount === 0) {
+        Swal.fire({
+            icon: "success",
+            title: "Simulasi Berhasil",
+            html: `<b>${resultsCount}</b> file simulasi berhasil dibuat`,
+            confirmButtonColor: "#3085d6"
+        });
+    } else if (resultsCount > 0 && notFoundCount > 0) {
+        Swal.fire({
+            icon: "warning",
+            title: "Simulasi Sebagian",
+            html: `
+                <p><b>${resultsCount}</b> file berhasil dibuat</p>
+                <p class="text-danger"><b>${notFoundCount}</b> IDPEL tidak ditemukan</p>
+            `,
+            confirmButtonColor: "#f39c12"
+        });
+    } else if (notFoundCount > 0) {
+        Swal.fire({
+            icon: "error",
+            title: "Simulasi Gagal",
+            html: `<b>${notFoundCount}</b> IDPEL tidak ditemukan`,
+            confirmButtonColor: "#d33"
+        });
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}Cek Nomor Meter{% endblock %}
+
+{% block content %}
+<style>
+.nomet-shell {
+    max-width: 1320px;
+    margin: 0 auto;
+}
+
+.page-header {
+    border-radius: 16px;
+    padding: 18px 22px;
+    color: #fff;
+    background: linear-gradient(120deg, #164489, #1f62c5 62%, #3492ff);
+    box-shadow: 0 14px 30px rgba(22, 68, 137, 0.2);
+}
+
+.page-title {
+    font-weight: 800;
+    font-size: 1.08rem;
+    margin: 0;
+}
+
+.page-subtitle {
+    margin-top: 4px;
+    font-size: 0.86rem;
+    opacity: 0.92;
+}
+
+.card-modern {
+    border-radius: 14px;
+    border: 1px solid #d9e4f5;
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(30, 58, 138, 0.08);
+    padding: 18px;
+    margin-bottom: 14px;
+}
+
+.search-box input {
+    border-radius: 10px 0 0 10px;
+    height: 44px;
+}
+
+.search-box button {
+    border-radius: 0 10px 10px 0;
+    height: 44px;
+    font-weight: 700;
+}
+
+.section-title {
+    font-weight: 800;
+    font-size: .9rem;
+    letter-spacing: .3px;
+}
+
+.divider {
+    height: 3px;
+    width: 54px;
+    background: linear-gradient(90deg, #1f62c5, #3492ff);
+    border-radius: 999px;
+    margin: 8px 0 14px;
+}
+
+.table-responsive {
+    max-height: 420px;
+    overflow: auto;
+    border: 1px solid #d7e2f2;
+    border-radius: 12px;
+}
+
+.table-modern {
+    margin-bottom: 0;
+}
+
+.table-modern thead th {
+    background: #eef3fc;
+    color: #1d3d73;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .35px;
+    white-space: nowrap;
+}
+
+.table-modern tbody td {
+    font-size: 12.5px;
+    white-space: nowrap;
+}
+
+.badge-status {
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.status-sukses { background: #e7f7ed; color: #0f6a39; }
+.status-proses { background: #fff6e1; color: #986700; }
+.status-gagal { background: #ffe9ed; color: #a61b2f; }
+</style>
+
+<section class="content pt-3">
+<div class="container-fluid nomet-shell">
+
+<div class="page-header mb-4">
+    <div class="page-title"><i class="fas fa-tachometer-alt mr-2"></i>Cek Nomor Meter</div>
+    <div class="page-subtitle">Konsolidasi meter, detail perangkat, dan transaksi terakhir pelanggan.</div>
+</div>
+
+{% if error %}
+<div class="alert alert-danger"><i class="fas fa-exclamation-triangle mr-1"></i>{{ error }}</div>
+{% endif %}
+
+<div class="card-modern">
+    <form method="POST" action="{{ url_for('ceknomet.index') }}">
+        <div class="row align-items-end search-box">
+            <div class="col-md-7">
+                <label class="small font-weight-bold">IDPEL / Nomor Meter</label>
+                <div class="input-group">
+                    <input
+                        type="text"
+                        name="keyword"
+                        class="form-control"
+                        placeholder="Contoh: 1234567890 / 5201xxxxxx"
+                        value="{{ idpel or '' }}"
+                        required>
+                    <div class="input-group-append">
+                        <button class="btn btn-primary">
+                            <i class="fas fa-search"></i> Cari
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+{% if not idpel %}
+<div class="alert alert-info">
+    Masukkan <b>IDPEL</b> atau <b>Nomor Meter</b> untuk melihat data konsolidasi meter dan histori transaksi.
+</div>
+{% endif %}
+
+{% if meter %}
+<div class="card-modern">
+    <div class="section-title">Konsolidasi Nomor Meter</div>
+    <div class="divider"></div>
+    <div class="table-responsive">
+        <table class="table table-modern text-nowrap">
+            <thead>
+                <tr>
+                    <th>Sumber</th>
+                    <th>IDPEL</th>
+                    <th>No Meter</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in meter %}
+                <tr>
+                    <td>{{ m[0] }}</td>
+                    <td>{{ m[1] }}</td>
+                    <td><b>{{ m[2] }}</b></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% if detail_meter %}
+<div class="card-modern">
+    <div class="section-title">Detail Meter</div>
+    <div class="divider"></div>
+    <div class="row">
+        <div class="col-md-3 mb-3"><small class="text-muted">No Meter</small><div class="font-weight-bold">{{ detail_meter[0] }}</div></div>
+        <div class="col-md-3 mb-3"><small class="text-muted">Kode Pabrikan</small><div class="font-weight-bold">{{ detail_meter[1] }}</div></div>
+        <div class="col-md-3 mb-3"><small class="text-muted">Tipe Meter</small><div class="font-weight-bold">{{ detail_meter[2] }}</div></div>
+        <div class="col-md-3 mb-3"><small class="text-muted">Merk</small><div class="font-weight-bold">{{ detail_meter[3] }}</div></div>
+        <div class="col-md-3 mb-3"><small class="text-muted">Fase</small><div class="font-weight-bold">{{ detail_meter[4] }}</div></div>
+        <div class="col-md-3 mb-3"><small class="text-muted">VKRN</small><div class="font-weight-bold">{{ detail_meter[5] }}</div></div>
+        <div class="col-md-3 mb-3"><small class="text-muted">Tarif Index</small><div class="font-weight-bold">{{ detail_meter[6] }}</div></div>
+        <div class="col-md-3 mb-3"><small class="text-muted">Supply Group</small><div class="font-weight-bold">{{ detail_meter[7] }}</div></div>
+    </div>
+</div>
+{% endif %}
+
+{% if transaksi %}
+<div class="card-modern">
+    <div class="section-title">Transaksi Terakhir (Viewer)</div>
+    <div class="divider"></div>
+    <div class="table-responsive">
+        <table class="table table-modern text-nowrap">
+            <thead>
+                <tr>
+                    <th>TGLCATAT</th>
+                    <th>NOAGENDA</th>
+                    <th>IDPEL</th>
+                    <th>NAMA</th>
+                    <th>TARIF</th>
+                    <th>DAYA</th>
+                    <th>NOMORKWH</th>
+                    <th>NOMORKWH_LM</th>
+                    <th>TARIFINDEX</th>
+                    <th>TARIFINDEX_LM</th>
+                    <th>KRN</th>
+                    <th>VKRN</th>
+                    <th>KRN_LM</th>
+                    <th>VKRN_LM</th>
+                    <th>JENIS_TRANSAKSI</th>
+                    <th>KWH</th>
+                    <th>RPTOKEN</th>
+                    <th>STATUSAGENDA</th>
+                    <th>RC</th>
+                    <th>TGLKIRIMKARGO</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    {% for i in range(20) %}
+                    <td>{{ transaksi[i] }}</td>
+                    {% endfor %}
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+</div>
+</section>
+{% endblock %}

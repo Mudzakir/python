@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}Cek IDPEL Bermohon{% endblock %}
+
+{% block content %}
+<style>
+.bermohon-shell {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding-top: 8px;
+}
+
+.page-header {
+    border-radius: 16px;
+    padding: 18px 22px;
+    color: #fff;
+    background: linear-gradient(120deg, #164489, #1f62c5 62%, #3492ff);
+    box-shadow: 0 14px 30px rgba(22, 68, 137, 0.2);
+}
+
+.page-title {
+    font-size: 1.08rem;
+    font-weight: 800;
+    margin: 0;
+}
+
+.page-subtitle {
+    margin-top: 4px;
+    font-size: 0.86rem;
+    opacity: 0.92;
+}
+
+.card-modern {
+    border-radius: 14px;
+    border: 1px solid #d9e4f5;
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(30, 58, 138, 0.08);
+    padding: 18px;
+}
+
+.search-box input {
+    border-radius: 10px 0 0 10px;
+    height: 44px;
+}
+
+.search-box button {
+    border-radius: 0 10px 10px 0;
+    height: 44px;
+    font-weight: 700;
+}
+
+.section-title {
+    font-weight: 800;
+    font-size: 0.9rem;
+    letter-spacing: 0.3px;
+}
+
+.divider {
+    height: 3px;
+    width: 54px;
+    background: linear-gradient(90deg, #1f62c5, #3492ff);
+    border-radius: 999px;
+    margin: 8px 0 14px;
+}
+
+.table-responsive {
+    max-height: 420px;
+    overflow: auto;
+    border: 1px solid #d7e2f2;
+    border-radius: 12px;
+}
+
+.table-modern {
+    margin-bottom: 0;
+}
+
+.table-modern thead th {
+    background: #eef3fc;
+    color: #1d3d73;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .35px;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.table-modern tbody td {
+    font-size: 12.5px;
+    white-space: nowrap;
+}
+
+.status-box {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    display: inline-block;
+    font-size: 12px;
+}
+
+.status-match { background: #e7f7ed; color: #0f6a39; }
+.status-notmatch { background: #ffe9ed; color: #a61b2f; }
+
+.badge-status {
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    background: #edf4ff;
+    color: #1f58b7;
+}
+
+.summary-box {
+    border: 1px solid #dbe6f7;
+    background: #f8fbff;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    margin-bottom: 14px;
+}
+
+.diff-cell {
+    background: #fff0f2 !important;
+    color: #ac2338;
+    font-weight: 700;
+}
+</style>
+
+<section class="content pt-3">
+<div class="container-fluid bermohon-shell">
+
+<div class="page-header mb-4">
+    <div class="page-title">
+        <i class="fas fa-id-card mr-2"></i>
+        Cek IDPEL Bermohon
+    </div>
+    <div class="page-subtitle">
+        Perbandingan transaksi Oracle vs PostgreSQL
+    </div>
+</div>
+
+<div class="card-modern">
+
+<form method="POST" class="mb-4">
+    <div class="row align-items-end search-box">
+        <div class="col-md-5">
+            <label class="small font-weight-bold">IDPEL</label>
+            <div class="input-group">
+                <input type="text"
+                       name="idpel"
+                       class="form-control"
+                       required
+                       value="{{ idpel or '' }}">
+                <div class="input-group-append">
+                    <button class="btn btn-primary">
+                        <i class="fas fa-search"></i> Cek
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+{% if data_oracle or data_pg %}
+
+{% set status = 'MATCH' if data_oracle == data_pg else 'NOT MATCH' %}
+{% set total_oracle = data_oracle|length %}
+{% set total_pg = data_pg|length %}
+
+<div class="mb-3">
+    <span class="status-box {% if status == 'MATCH' %}status-match{% else %}status-notmatch{% endif %}">
+        {{ status }}
+    </span>
+</div>
+
+<div class="summary-box">
+    Oracle Records: <b>{{ total_oracle }}</b> |
+    PostgreSQL Records: <b>{{ total_pg }}</b>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="section-title">Data Oracle</div>
+        <div class="divider"></div>
+        <div class="table-responsive">
+            <table class="table table-modern mb-0">
+                <thead>
+                    <tr>
+                        <th>IDPEL</th>
+                        <th>NO AGENDA</th>
+                        <th>JENIS TRANSAKSI</th>
+                        <th class="text-right">JUMLAH</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in data_oracle %}
+                    <tr>
+                        <td>{{ r[0] }}</td>
+                        <td>{{ r[1] }}</td>
+                        <td><span class="badge-status">{{ r[2] }}</span></td>
+                        <td class="text-right font-weight-bold">{{ r[3] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="section-title">Data PostgreSQL</div>
+        <div class="divider"></div>
+        <div class="table-responsive">
+            <table class="table table-modern mb-0">
+                <thead>
+                    <tr>
+                        <th>IDPEL</th>
+                        <th>NO AGENDA</th>
+                        <th>JENIS TRANSAKSI</th>
+                        <th class="text-right">JUMLAH</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in data_pg %}
+                    <tr>
+                        <td>{{ r[0] }}</td>
+                        <td>{{ r[1] }}</td>
+                        <td><span class="badge-status">{{ r[2] }}</span></td>
+                        <td class="text-right font-weight-bold">{{ r[3] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% elif idpel %}
+<div class="alert alert-warning mt-3 mb-0">
+    Data IDPEL <b>{{ idpel }}</b> tidak ditemukan.
+</div>
+{% endif %}
+
+</div>
+</div>
+</section>
+{% endblock %}

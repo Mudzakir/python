@@ -1,0 +1,485 @@
+{% extends "base.html" %}
+{% block title %}Monitoring Data Penjualan{% endblock %}
+
+{% block content %}
+<style>
+:root {
+  --penjualan-bg: linear-gradient(160deg, #f4f8ff 0%, #f9fbff 48%, #eef6f4 100%);
+  --penjualan-border: rgba(15, 23, 42, 0.08);
+  --penjualan-text: #0f172a;
+  --penjualan-muted: #64748b;
+  --penjualan-primary: #2563eb;
+  --penjualan-success: #059669;
+  --penjualan-warning: #d97706;
+}
+
+.sales-shell {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  border-radius: 24px;
+  border: 1px solid var(--penjualan-border);
+  background: var(--penjualan-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.hero-card,
+.metric-card,
+.data-card {
+  background: #ffffff;
+  border: 1px solid var(--penjualan-border);
+  border-radius: 20px;
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.06);
+}
+
+.hero-card {
+  position: relative;
+  overflow: hidden;
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  background:
+    radial-gradient(circle at top right, rgba(37, 99, 235, 0.18), transparent 32%),
+    radial-gradient(circle at left bottom, rgba(5, 150, 105, 0.14), transparent 28%),
+    linear-gradient(135deg, #ffffff 0%, #f8fbff 52%, #f4fbf8 100%);
+}
+
+.hero-card::after {
+  content: "";
+  position: absolute;
+  inset: auto -40px -55px auto;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.08);
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .45rem .85rem;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.10);
+  color: var(--penjualan-primary);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+
+.hero-title {
+  margin: .9rem 0 .45rem;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--penjualan-text);
+}
+
+.hero-desc {
+  margin: 0;
+  max-width: 720px;
+  color: var(--penjualan-muted);
+  font-size: .95rem;
+}
+
+.hero-actions {
+  position: relative;
+  z-index: 1;
+}
+
+.btn-export-premium {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  min-width: 220px;
+  height: 48px !important;
+  border: none !important;
+  border-radius: 14px !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #16a34a, #059669) !important;
+  box-shadow: 0 12px 24px rgba(5, 150, 105, 0.22);
+}
+
+.btn-export-premium:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 18px 30px rgba(5, 150, 105, 0.28);
+}
+
+.metric-card {
+  height: 100%;
+  padding: 1.15rem 1.2rem;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.metric-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 38px rgba(15, 23, 42, 0.09);
+}
+
+.metric-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.metric-icon {
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  font-size: 1.15rem;
+}
+
+.metric-icon.primary {
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.12);
+}
+
+.metric-icon.success {
+  color: #047857;
+  background: rgba(5, 150, 105, 0.12);
+}
+
+.metric-icon.warning {
+  color: #b45309;
+  background: rgba(217, 119, 6, 0.14);
+}
+
+.metric-label {
+  margin: 0 0 .3rem;
+  color: var(--penjualan-muted);
+  font-size: .8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.metric-value {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--penjualan-text);
+}
+
+.metric-note {
+  margin-top: .6rem;
+  color: #94a3b8;
+  font-size: .82rem;
+}
+
+.data-card {
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+}
+
+.data-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+}
+
+.data-card-title {
+  margin: 0;
+  color: var(--penjualan-text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.data-card-subtitle {
+  margin: .2rem 0 0;
+  color: var(--penjualan-muted);
+  font-size: .82rem;
+}
+
+.table-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .42rem .75rem;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: .75rem;
+  font-weight: 700;
+}
+
+.table-scroll {
+  max-height: 410px;
+  overflow: auto;
+  border-radius: 0 0 20px 20px;
+}
+
+.table-monitoring {
+  margin-bottom: 0 !important;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: .84rem;
+}
+
+.table-monitoring thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f8fbff !important;
+  color: #334155;
+  font-size: .74rem;
+  font-weight: 800 !important;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  border-bottom: 1px solid #dbe4f0 !important;
+}
+
+.table-monitoring tbody tr:nth-child(even) {
+  background: #fbfdff;
+}
+
+.table-monitoring tbody tr:hover {
+  background: #eef6ff;
+}
+
+.table-monitoring td {
+  color: #1e293b;
+  border-color: #edf2f7;
+  vertical-align: middle;
+}
+
+.table-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.table-scroll::-webkit-scrollbar-track {
+  background: #eef2f7;
+  border-radius: 999px;
+}
+
+.table-scroll::-webkit-scrollbar-thumb {
+  background: #c7d2e2;
+  border-radius: 999px;
+}
+
+.table-scroll::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+@media (max-width: 991.98px) {
+  .sales-shell {
+    padding: 1rem;
+    border-radius: 18px;
+  }
+
+  .hero-card {
+    padding: 1.2rem;
+  }
+
+  .hero-title {
+    font-size: 1.65rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .hero-actions {
+    width: 100%;
+    margin-top: 1rem;
+  }
+
+  .btn-export-premium {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .metric-value {
+    font-size: 1.65rem;
+  }
+
+  .data-card-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+</style>
+
+<div class="container-fluid">
+  <div class="sales-shell">
+    <div class="hero-card">
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center">
+        <div>
+          <div class="hero-badge">
+            <i class="fas fa-chart-bar"></i>
+            Dashboard Monitoring
+          </div>
+          <h1 class="hero-title">Monitoring Data Penjualan</h1>
+          <p class="hero-desc">
+            Pantau sample data permohonan, voucher, dan program dalam satu halaman. Preview menampilkan 20 data pertama, sedangkan export Excel mengambil seluruh data.
+          </p>
+        </div>
+
+        <div class="hero-actions">
+          <a href="{{ url_for('monitoring_penjualan.export_excel') }}" class="btn btn-success btn-export-premium">
+            <i class="fas fa-file-excel"></i>
+            Export Excel Lengkap
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="row mb-4">
+      <div class="col-md-4 mb-3">
+        <div class="metric-card">
+          <div class="metric-head">
+            <div>
+              <p class="metric-label">Monitoring Permohonan</p>
+              <h2 class="metric-value">{{ "{:,}".format(count_permohonan) }}</h2>
+            </div>
+            <div class="metric-icon primary">
+              <i class="fas fa-file-signature"></i>
+            </div>
+          </div>
+          <div class="metric-note">Total baris data permohonan yang tersedia pada monitoring.</div>
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-3">
+        <div class="metric-card">
+          <div class="metric-head">
+            <div>
+              <p class="metric-label">Monitoring Voucher</p>
+              <h2 class="metric-value">{{ "{:,}".format(count_voucher) }}</h2>
+            </div>
+            <div class="metric-icon success">
+              <i class="fas fa-ticket-alt"></i>
+            </div>
+          </div>
+          <div class="metric-note">Ringkasan jumlah data voucher yang ikut dimonitor pada halaman ini.</div>
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-3">
+        <div class="metric-card">
+          <div class="metric-head">
+            <div>
+              <p class="metric-label">Monitoring Program</p>
+              <h2 class="metric-value">{{ "{:,}".format(count_program) }}</h2>
+            </div>
+            <div class="metric-icon warning">
+              <i class="fas fa-layer-group"></i>
+            </div>
+          </div>
+          <div class="metric-note">Jumlah data program yang dapat ditinjau sebelum export penuh.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="data-card">
+      <div class="data-card-header">
+        <div>
+          <h3 class="data-card-title">Sample Monitoring Permohonan</h3>
+          <p class="data-card-subtitle">Tampilan cepat untuk validasi struktur dan isi data permohonan.</p>
+        </div>
+        <span class="table-tag">
+          <i class="fas fa-table"></i>
+          {{ permohonan|length }} preview rows
+        </span>
+      </div>
+
+      <div class="table-scroll">
+        <table class="table table-bordered table-hover table-sm table-monitoring">
+          <thead>
+            <tr>
+              {% for col in columns_permohonan %}
+              <th>{{ col }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in permohonan %}
+            <tr>
+              {% for col in columns_permohonan %}
+              <td>{{ row[col] }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="data-card">
+      <div class="data-card-header">
+        <div>
+          <h3 class="data-card-title">Sample Monitoring Voucher</h3>
+          <p class="data-card-subtitle">Preview data voucher agar pengecekan cepat dilakukan tanpa export.</p>
+        </div>
+        <span class="table-tag">
+          <i class="fas fa-receipt"></i>
+          {{ voucher|length }} preview rows
+        </span>
+      </div>
+
+      <div class="table-scroll">
+        <table class="table table-bordered table-hover table-sm table-monitoring">
+          <thead>
+            <tr>
+              {% for col in columns_voucher %}
+              <th>{{ col }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in voucher %}
+            <tr>
+              {% for col in columns_voucher %}
+              <td>{{ row[col] }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="data-card mb-0">
+      <div class="data-card-header">
+        <div>
+          <h3 class="data-card-title">Sample Monitoring Program</h3>
+          <p class="data-card-subtitle">Ringkasan data program untuk pengecekan awal sebelum diunduh ke Excel.</p>
+        </div>
+        <span class="table-tag">
+          <i class="fas fa-layer-group"></i>
+          {{ program|length }} preview rows
+        </span>
+      </div>
+
+      <div class="table-scroll">
+        <table class="table table-bordered table-hover table-sm table-monitoring">
+          <thead>
+            <tr>
+              {% for col in columns_program %}
+              <th>{{ col }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in program %}
+            <tr>
+              {% for col in columns_program %}
+              <td>{{ row[col] }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
